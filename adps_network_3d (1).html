@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ADPS Network 3D — Editor de Topologias</title>
+<style>
+:root{--bg:#0b1220;--panel:#111c2e;--panel2:#17243a;--line:#263954;--text:#e8f0fb;--muted:#91a4bd;--cyan:#39c6d8;--green:#45d49a;--orange:#ffb454}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px Inter,Segoe UI,Arial,sans-serif;height:100vh;overflow:hidden}
+header{height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid var(--line);background:#0e1829}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#1c8197,#33c5d4);display:grid;place-items:center;font-weight:900;color:#06121b}.brand strong{letter-spacing:.5px}.brand small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.actions{display:flex;gap:8px;align-items:center}button,select,input{font:inherit}button{background:#1a2a42;color:var(--text);border:1px solid #304765;border-radius:7px;padding:8px 11px;cursor:pointer}button:hover{border-color:var(--cyan);background:#203751}button.primary{background:#147e91;border-color:#1ca7b9}button.danger{color:#ff9b9b}
+main{display:grid;grid-template-columns:250px 1fr 275px;height:calc(100vh - 62px)}
+aside{background:var(--panel);overflow:auto;padding:14px;border-right:1px solid var(--line)}aside.right{border-right:0;border-left:1px solid var(--line)}
+h3{font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:#9eb2cc;margin:7px 0 12px}
+.section{padding-bottom:15px;margin-bottom:15px;border-bottom:1px solid var(--line)}
+.device-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.device{padding:10px 6px;text-align:center;background:var(--panel2);border:1px solid #2b405c;border-radius:8px;cursor:grab}
+.device:hover{border-color:var(--cyan)}.device .emoji{font-size:23px;display:block;margin-bottom:6px}.device span:last-child{font-size:11px;color:#c5d3e4}
+.field{margin:9px 0}.field label{display:block;font-size:11px;color:var(--muted);margin-bottom:5px}
+input,select{width:100%;padding:8px;background:#0c1727;color:var(--text);border:1px solid #30435e;border-radius:6px;outline:none}
+input:focus,select:focus{border-color:var(--cyan)}
+#viewport{position:relative;min-width:0;background:radial-gradient(ellipse at center,#13243a 0%,#0a1321 72%);overflow:hidden}
+#stage{width:100%;height:100%;display:block;touch-action:none}
+.hud{position:absolute;left:14px;top:14px;background:#0c1727d9;border:1px solid #2c405c;border-radius:8px;padding:9px 12px;color:#b6c8dc;font-size:11px;pointer-events:none}
+.hud b{color:#fff}.viewtools{position:absolute;right:14px;top:14px;display:flex;gap:6px}
+.status{position:absolute;bottom:13px;left:14px;color:#8fa5bf;font-size:11px;background:#0c1727c9;padding:7px 10px;border-radius:6px}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#91a4bd;pointer-events:none}.empty div{max-width:280px}.empty strong{display:block;color:#dce9f7;font-size:17px;margin-bottom:8px}
+#propsEmpty{color:var(--muted);font-size:12px;line-height:1.6}
+.prop-actions{display:flex;gap:7px;margin-top:12px}.prop-actions button{flex:1}
+small.hint{color:var(--muted);font-size:11px;line-height:1.5;display:block;margin-top:8px}
+#deviceList{display:flex;flex-direction:column;gap:6px}.listitem{padding:8px;border:1px solid #2b405c;border-radius:6px;background:#142238;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-size:12px}.listitem.active{border-color:var(--cyan);background:#173246}.listitem small{color:var(--muted)}
+footer{font-size:10px;color:#7086a1;padding-top:10px}
+@media(max-width:900px){main{grid-template-columns:205px 1fr}.right{display:none}}
+@media(max-width:620px){
+ header{height:auto;min-height:60px;flex-wrap:wrap;padding:9px;gap:8px}.brand{font-size:12px}.brand small{font-size:10px}
+ header .actions{width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px}header .actions button{white-space:nowrap;font-size:11px;padding:7px 9px}
+ main{height:calc(100vh - 112px);display:flex;flex-direction:column}
+ .left{display:block;order:0;flex:0 0 auto;padding:8px 10px;border-right:0;border-bottom:1px solid var(--line);overflow:visible}
+ .left .section{padding:0;margin:0;border:0}.left .section h3,.left .section small,.left footer{display:none}
+ .device-grid{display:flex;gap:7px;overflow-x:auto;padding:2px 0 7px}.device{flex:0 0 78px;padding:7px 4px}
+ .device .emoji{font-size:19px;margin-bottom:3px}.device span:last-child{font-size:10px}
+ .left .section:nth-child(2),.left .section:nth-child(3),.left footer{display:none}
+ #viewport{order:1;flex:1;min-height:0}.right{display:none}
+ .hud{font-size:10px;top:8px;left:8px;padding:6px 8px}.viewtools{top:8px;right:8px}.viewtools button{font-size:10px;padding:6px}
+ .status{bottom:8px;left:8px;font-size:10px}.empty strong{font-size:15px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="logo">N3D</div><div><strong>ADPS NETWORK 3D</strong><small>Editor visual de topologias de rede</small></div></div>
+ <div class="actions">
+  <button id="connectMode">↔ Conectar</button><button id="saveBtn">Exportar projeto</button><button id="loadBtn">Importar</button><button class="primary" id="resetView">Centralizar</button>
+  <input type="file" id="fileInput" accept=".json,application/json" hidden>
+ </div>
+</header>
+<main>
+<aside class="left">
+ <div class="section">
+  <h3>Adicionar equipamento</h3>
+  <div class="device-grid">
+   <div class="device" data-type="router"><span class="emoji">🛜</span><span>Roteador</span></div>
+   <div class="device" data-type="switch"><span class="emoji">▤</span><span>Switch</span></div>
+   <div class="device" data-type="olt"><span class="emoji">▥</span><span>OLT</span></div>
+   <div class="device" data-type="onu"><span class="emoji">▣</span><span>ONU / ONT</span></div>
+   <div class="device" data-type="server"><span class="emoji">▤</span><span>Servidor</span></div>
+   <div class="device" data-type="ap"><span class="emoji">◉</span><span>Access Point</span></div>
+   <div class="device" data-type="pc"><span class="emoji">▣</span><span>Computador</span></div>
+   <div class="device" data-type="cloud"><span class="emoji">☁</span><span>Internet</span></div>
+   <div class="device" data-type="cto"><span class="emoji">▦</span><span>CTO</span></div>
+   <div class="device" data-type="splitter"><span class="emoji">⑂</span><span>Splitter</span></div>
+  </div>
+  <small class="hint">Clique em um equipamento para adicioná-lo ao centro da área 3D. Arraste os objetos para reposicioná-los.</small>
+ </div>
+ <div class="section">
+  <h3>Elementos do projeto</h3><div id="deviceList"><small class="hint">Nenhum equipamento adicionado.</small></div>
+ </div>
+ <div class="section">
+  <h3>Visualização</h3>
+  <div class="field"><label>Estilo das conexões</label><select id="lineStyle"><option value="straight">Linhas retas</option><option value="elbow">Linhas em ângulo</option></select></div>
+  <div class="field"><label>Plano de referência</label><select id="gridToggle"><option value="on">Exibir grade</option><option value="off">Ocultar grade</option></select></div>
+  <button id="deleteAll" class="danger" style="width:100%">Limpar projeto</button>
+ </div>
+ <footer>ADPS Tech Solutions · Ferramenta de documentação visual</footer>
+</aside>
+<section id="viewport">
+ <canvas id="stage"></canvas>
+ <div class="hud"><b>Área de trabalho 3D</b><br>Botão esquerdo: selecionar / arrastar<br>Botão direito: orbitar · Scroll: zoom</div>
+ <div class="viewtools"><button id="topView">Vista superior</button><button id="isoView">Isométrica</button></div>
+ <div class="status" id="status">Pronto · 0 equipamentos · 0 conexões</div>
+ <div id="runtimeError" hidden style="position:absolute;left:12px;right:12px;bottom:48px;background:#5b2028;color:#fff;padding:12px;border-radius:8px;z-index:5;font-size:12px"></div>
+ <div class="empty" id="empty"><div><strong>Monte sua topologia de rede</strong>Adicione roteadores, switches, OLTs, ONUs e outros elementos pelo painel esquerdo.</div></div>
+</section>
+<aside class="right">
+ <div class="section"><h3>Propriedades</h3><div id="propsEmpty">Selecione um equipamento na área 3D ou na lista para editar suas informações.</div>
+ <div id="props" hidden>
+  <div class="field"><label>Nome / identificação</label><input id="propName"></div>
+  <div class="field"><label>Modelo</label><input id="propModel" placeholder="Ex.: MikroTik hAP, Huawei..."></div>
+  <div class="field"><label>Endereço IP</label><input id="propIp" placeholder="Ex.: 192.168.1.1"></div>
+  <div class="field"><label>Informações adicionais</label><input id="propInfo" placeholder="Portas, VLAN, localização..."></div>
+  <div class="field"><label>Cor do equipamento</label><input id="propColor" type="color" value="#35a9bd" style="height:38px;padding:3px"></div>
+  <div class="prop-actions"><button id="duplicate">Duplicar</button><button id="deleteOne" class="danger">Excluir</button></div>
+ </div></div>
+ <div class="section"><h3>Conexões</h3><small class="hint">Ative “Conectar”, clique no equipamento de origem e depois no destino. Clique em uma conexão para removê-la.</small><div id="connectionsList" style="margin-top:10px"></div></div>
+ <div class="section"><h3>Legenda</h3><small class="hint">🟦 Equipamentos de rede<br>🟩 Infraestrutura óptica<br>🟨 Clientes / endpoints<br>Linhas representam enlaces físicos ou lógicos.</small></div>
+</aside>
+</main>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+  }
+}
+</script>
+<script>
+window.addEventListener('error', function(e) {
+  const box = document.getElementById('runtimeError');
+  if (box) { box.hidden = false; box.textContent = 'Falha ao carregar o editor 3D: ' + (e.message || 'erro desconhecido') + '. Verifique a conexão com a internet e abra o arquivo no Chrome ou Edge.'; }
+});
+window.addEventListener('unhandledrejection', function(e) {
+  const box = document.getElementById('runtimeError');
+  if (box) { box.hidden = false; box.textContent = 'Falha ao iniciar o editor 3D. Verifique a conexão com a internet e tente abrir no Chrome ou Edge.'; }
+});
+</script>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+
+const canvas=document.querySelector('#stage'), viewport=document.querySelector('#viewport');
+const scene=new THREE.Scene(); scene.background=new THREE.Color('#0b1525');
+const camera=new THREE.PerspectiveCamera(48,1,.1,1000); camera.position.set(13,13,17);
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true}); renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.shadowMap.enabled=true;
+const controls=new OrbitControls(camera,renderer.domElement); controls.enableDamping=true; controls.target.set(0,0,0);
+scene.add(new THREE.HemisphereLight(0xc5e6ff,0x24344a,2));
+const light=new THREE.DirectionalLight(0xffffff,2.2);light.position.set(8,15,10);light.castShadow=true;scene.add(light);
+const grid=new THREE.GridHelper(40,40,0x31516b,0x20344c);grid.position.y=-.04;scene.add(grid);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.ShadowMaterial({opacity:.18}));floor.rotation.x=-Math.PI/2;floor.position.y=-.06;floor.receiveShadow=true;scene.add(floor);
+const raycaster=new THREE.Raycaster(), mouse=new THREE.Vector2(), plane=new THREE.Plane(new THREE.Vector3(0,1,0),0), hit=new THREE.Vector3();
+let devices=[],links=[],selected=null,connectMode=false,connectFrom=null,dragging=null,dragOffset=new THREE.Vector3(),nextId=1;
+const defs={
+ router:{label:'Roteador',color:'#259db8',shape:'router'},switch:{label:'Switch',color:'#277e9b',shape:'box'},olt:{label:'OLT',color:'#248b80',shape:'rack'},onu:{label:'ONU / ONT',color:'#35a77d',shape:'box'},server:{label:'Servidor',color:'#586f9f',shape:'rack'},ap:{label:'Access Point',color:'#328bba',shape:'ap'},pc:{label:'Computador',color:'#b28b3b',shape:'pc'},cloud:{label:'Internet',color:'#647f9e',shape:'cloud'},cto:{label:'CTO',color:'#238e69',shape:'cto'},splitter:{label:'Splitter',color:'#269a77',shape:'splitter'}
+};
+function mat(color,roughness=.55){return new THREE.MeshStandardMaterial({color,roughness,metalness:.18})}
+function box(w,h,d,m,x=0,y=0,z=0){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;return o}
+function makeModel(type,color){
+ const g=new THREE.Group(),m=mat(color),dark=mat('#15263a'),led=mat('#57e6a2');
+ if(type==='router'){g.add(box(2.3,.35,1.35,m,0,.25,0));for(let x of [-.75,-.25,.25,.75]){const a=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.85,8),dark);a.position.set(x,.82,-.4);a.rotation.z=-.13;g.add(a)}}
+ else if(type==='switch'||type==='onu'){g.add(box(type==='switch'?2.5:.95,.35,type==='switch'?.9:.75,m,0,.25,0));for(let i=0;i<(type==='switch'?8:2);i++){g.add(box(.12,.07,.08,dark,-1+i*.28,.31,-.47));}for(let i=0;i<3;i++){const l=new THREE.Mesh(new THREE.SphereGeometry(.055,10,8),led);l.position.set(-.25+i*.22,.47,-.2);g.add(l)}}
+ else if(type==='olt'||type==='server'){g.add(box(1.8,1.9,1.2,m,0,.95,0));for(let y=.35;y<1.8;y+=.38){g.add(box(1.55,.045,.035,dark,0,y,-.62));for(let x=-.55;x<.7;x+=.22){g.add(box(.07,.1,.04,led,x,y+.08,-.65))}}}
+ else if(type==='ap'){g.add(new THREE.Mesh(new THREE.CylinderGeometry(.75,.75,.22,32),m));g.add(new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.03,24),dark)).position.y=.13}
+ else if(type==='pc'){g.add(box(1.05,.85,.16,m,0,.75,-.15));g.add(box(1.3,.12,.8,dark,0,.12,.25));g.add(box(.12,.55,.12,dark,0,.28,-.15))}
+ else if(type==='cloud'){const cloudmat=mat(color);for(const [x,y,z,r] of [[-.45,.45,0,.5],[0,.7,0,.65],[.5,.45,0,.48],[0,.35,.2,.48]]){const s=new THREE.Mesh(new THREE.SphereGeometry(r,20,16),cloudmat);s.position.set(x,y,z);g.add(s)}}
+ else if(type==='cto'){g.add(box(1.15,.9,.7,m,0,.55,0));for(let i=0;i<8;i++){const c=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.08,12),dark);c.rotation.x=Math.PI/2;c.position.set(-.4+(i%4)*.27,.7-Math.floor(i/4)*.28,-.38);g.add(c)}}
+ else if(type==='splitter'){g.add(box(1.05,.35,.6,m,0,.28,0));for(let i=0;i<4;i++){const c=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.22,10),dark);c.position.set(-.35+i*.23,.55,-.08);g.add(c)}}
+ return g;
+}
+function addDevice(type,pos=null,data={}){
+ if(!pos){const n=devices.length;pos={x:((n%3)-1)*1.9,z:((Math.floor(n/3)%3)-1)*1.9};}
+ const id=data.id||'EQ-'+String(nextId++).padStart(3,'0');const def=defs[type]||defs.router;
+ const obj=makeModel(type,data.color||def.color);obj.position.set(pos.x,0,pos.z);obj.userData={id,type};
+ const label=makeLabel(data.name||id);label.position.set(0,2.0,0);obj.add(label);
+ scene.add(obj);const d={id,type,name:data.name||def.label+' '+id,model:data.model||'',ip:data.ip||'',info:data.info||'',color:data.color||def.color,obj,label};devices.push(d);select(d);controls.target.set(pos.x,0,pos.z);refresh();return d;
+}
+function makeLabel(text){const c=document.createElement('canvas');c.width=512;c.height=96;const x=c.getContext('2d');x.fillStyle='rgba(7,17,30,.88)';x.beginPath();x.roundRect(4,4,504,88,16);x.fill();x.fillStyle='#eaf5ff';x.font='bold 32px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(text.slice(0,28),256,49);const t=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true}));s.scale.set(3.4,.64,1);return s}
+function updateLabel(d){d.obj.remove(d.label);d.label.material.map.dispose();d.label=makeLabel(d.name);d.label.position.set(0,2,0);d.obj.add(d.label)}
+function addLink(a,b){if(a===b||links.some(l=>(l.a===a.id&&l.b===b.id)||(l.a===b.id&&l.b===a.id)))return;const line=new THREE.Group();const p1=a.obj.position.clone().add(new THREE.Vector3(0,.45,0)),p2=b.obj.position.clone().add(new THREE.Vector3(0,.45,0));const points=[p1,p2];if(document.querySelector('#lineStyle').value==='elbow')points.splice(1,0,new THREE.Vector3(p1.x,.45,p2.z));const curve=new THREE.CatmullRomCurve3(points);const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,32,.035,7,false),new THREE.MeshStandardMaterial({color:'#39c6d8',emissive:'#0b5360',emissiveIntensity:.45}));line.add(mesh);line.userData={a:a.id,b:b.id};scene.add(line);links.push({a:a.id,b:b.id,obj:line});refresh()}
+function rebuildLinks(){for(const l of links)scene.remove(l.obj);const old=links.map(({a,b})=>({a,b}));links=[];old.forEach(l=>{const a=devices.find(d=>d.id===l.a),b=devices.find(d=>d.id===l.b);if(a&&b)addLink(a,b)})}
+function select(d){selected=d;document.querySelector('#propsEmpty').hidden=!!d;document.querySelector('#props').hidden=!d;if(d){propName.value=d.name;propModel.value=d.model;propIp.value=d.ip;propInfo.value=d.info;propColor.value=d.color}refresh()}
+function refresh(){document.querySelector('#empty').style.display=devices.length?'none':'grid';document.querySelector('#status').textContent=`${connectMode?'Modo conexão · ':'Pronto · '}${devices.length} equipamentos · ${links.length} conexões`;document.querySelector('#deviceList').innerHTML=devices.length?devices.map(d=>`<div class="listitem ${selected===d?'active':''}" data-id="${d.id}"><span>${defs[d.type].label}<br><small>${d.name}</small></span><small>${d.id}</small></div>`).join(''):'<small class="hint">Nenhum equipamento adicionado.</small>';document.querySelectorAll('.listitem').forEach(el=>el.onclick=()=>select(devices.find(d=>d.id===el.dataset.id)));document.querySelector('#connectionsList').innerHTML=links.length?links.map((l,i)=>`<div class="listitem" data-link="${i}">${l.a} ↔ ${l.b}<small>×</small></div>`).join(''):'<small class="hint">Nenhuma conexão.</small>';document.querySelectorAll('[data-link]').forEach(el=>el.onclick=()=>{const i=+el.dataset.link;scene.remove(links[i].obj);links.splice(i,1);refresh()})}
+function pointer(e){const r=canvas.getBoundingClientRect();mouse.x=((e.clientX-r.left)/r.width)*2-1;mouse.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(mouse,camera)}
+canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;pointer(e);const hits=raycaster.intersectObjects(devices.map(d=>d.obj),true);if(hits.length){let o=hits[0].object;while(o.parent&&!o.userData.id)o=o.parent;const d=devices.find(x=>x.id===o.userData.id);if(!d)return;if(connectMode){if(!connectFrom){connectFrom=d;select(d)}else{addLink(connectFrom,d);connectFrom=null}return}select(d);if(raycaster.ray.intersectPlane(plane,hit)){dragging=d;dragOffset.copy(d.obj.position).sub(hit);controls.enabled=false;canvas.setPointerCapture(e.pointerId)}}else if(connectMode){connectFrom=null}else{select(null)}});
+canvas.addEventListener('pointermove',e=>{if(!dragging)return;pointer(e);if(raycaster.ray.intersectPlane(plane,hit)){dragging.obj.position.x=hit.x+dragOffset.x;dragging.obj.position.z=hit.z+dragOffset.z;rebuildLinks()}});
+canvas.addEventListener('pointerup',()=>{dragging=null;controls.enabled=true});
+document.querySelectorAll('.device').forEach(el=>el.onclick=()=>addDevice(el.dataset.type));
+document.querySelector('#connectMode').onclick=e=>{connectMode=!connectMode;connectFrom=null;e.currentTarget.classList.toggle('primary',connectMode);e.currentTarget.textContent=connectMode?'✓ Clique em dois equipamentos':'↔ Conectar';refresh()};
+document.querySelector('#lineStyle').onchange=rebuildLinks;document.querySelector('#gridToggle').onchange=e=>grid.visible=e.target.value==='on';
+['propName','propModel','propIp','propInfo','propColor'].forEach((id)=>document.getElementById(id).addEventListener('input',e=>{if(!selected)return;const key={propName:'name',propModel:'model',propIp:'ip',propInfo:'info',propColor:'color'}[id];selected[key]=e.target.value;if(key==='name')updateLabel(selected);if(key==='color'){scene.remove(selected.obj);selected.obj=makeModel(selected.type,selected.color);selected.obj.position.set(selected.obj.position.x,0,selected.obj.position.z);selected.obj.userData={id:selected.id,type:selected.type};selected.obj.add(selected.label);scene.add(selected.obj);rebuildLinks()}refresh()}));
+document.querySelector('#deleteOne').onclick=()=>{if(!selected)return;const id=selected.id;scene.remove(selected.obj);devices=devices.filter(d=>d!==selected);links.filter(l=>l.a===id||l.b===id).forEach(l=>scene.remove(l.obj));links=links.filter(l=>l.a!==id&&l.b!==id);select(null);refresh()};
+document.querySelector('#duplicate').onclick=()=>{if(!selected)return;const d=selected;addDevice(d.type,{x:d.obj.position.x+1.5,z:d.obj.position.z+1.5},{name:d.name+' cópia',model:d.model,ip:d.ip,info:d.info,color:d.color})};
+document.querySelector('#deleteAll').onclick=()=>{if(!confirm('Apagar todos os equipamentos e conexões?'))return;devices.forEach(d=>scene.remove(d.obj));links.forEach(l=>scene.remove(l.obj));devices=[];links=[];nextId=1;select(null);refresh()};
+document.querySelector('#saveBtn').onclick=()=>{const data={app:'ADPS Network 3D',version:1,devices:devices.map(d=>({id:d.id,type:d.type,name:d.name,model:d.model,ip:d.ip,info:d.info,color:d.color,x:d.obj.position.x,z:d.obj.position.z})),links:links.map(l=>({a:l.a,b:l.b}))};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='topologia-rede-adps.json';a.click();URL.revokeObjectURL(a.href)};
+document.querySelector('#loadBtn').onclick=()=>document.querySelector('#fileInput').click();
+document.querySelector('#fileInput').onchange=async e=>{try{const data=JSON.parse(await e.target.files[0].text());devices.forEach(d=>scene.remove(d.obj));links.forEach(l=>scene.remove(l.obj));devices=[];links=[];nextId=1;data.devices.forEach(d=>{const n=addDevice(d.type,{x:d.x,z:d.z},d);const num=parseInt(d.id.split('-').pop());if(Number.isFinite(num))nextId=Math.max(nextId,num+1)});(data.links||[]).forEach(l=>{const a=devices.find(d=>d.id===l.a),b=devices.find(d=>d.id===l.b);if(a&&b)addLink(a,b)});select(null)}catch(err){alert('Não foi possível importar este projeto JSON.')}e.target.value=''};
+function setView(x,y,z){camera.position.set(x,y,z);controls.target.set(0,0,0);controls.update()}
+document.querySelector('#topView').onclick=()=>setView(0,25,.01);document.querySelector('#isoView').onclick=()=>setView(13,13,17);document.querySelector('#resetView').onclick=()=>{if(devices.length){const b=new THREE.Box3();devices.forEach(d=>b.expandByObject(d.obj));const c=b.getCenter(new THREE.Vector3());controls.target.copy(c);camera.position.copy(c).add(new THREE.Vector3(13,13,17));controls.update()}else setView(13,13,17)};
+function resize(){const w=viewport.clientWidth,h=viewport.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}window.addEventListener('resize',resize);resize();
+function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();
+</script>
+</body></html>
