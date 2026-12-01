@@ -45,6 +45,18 @@ footer{font-size:10px;color:#7086a1;padding-top:10px}
  .hud{font-size:10px;top:8px;left:8px;padding:6px 8px}.viewtools{top:8px;right:8px}.viewtools button{font-size:10px;padding:6px}
  .status{bottom:8px;left:8px;font-size:10px}.empty strong{font-size:15px}
 }
+
+.prop-actions{flex-wrap:wrap}.prop-actions button{min-width:30%}
+.lg{position:absolute;right:14px;bottom:13px;width:210px;background:#0c1727e6;border:1px solid #2c405c;border-radius:8px;padding:9px 11px;font-size:11px;color:#c5d3e4;max-height:55%;overflow:auto}
+.lg[hidden]{display:none}.vlt{position:absolute;right:14px;bottom:13px;transform:translateY(-100%);margin-bottom:calc(var(--lgh,0px));display:none}
+.lgh,#legendBox .lgh{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#7f94ae;margin:8px 0 5px}.lgh:first-child{margin-top:0}
+.lgr{display:flex;align-items:center;gap:8px;padding:2px 0}.lgr i{width:11px;height:11px;border-radius:3px;flex:none}.lgr b{margin-left:auto;font-weight:600;color:#8fe3c0}.lgr.dim{opacity:.45}
+#insp{position:fixed;inset:0;z-index:50;background:#070f1c;display:flex;flex-direction:column}#insp[hidden]{display:none}
+.ibar{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);background:#0e1829}.ibar .sp{flex:1}.ibar label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}.ibar input{width:160px;padding:0}
+.ibody{flex:1;display:flex;min-height:0}.icv{position:relative;flex:1;min-width:0}#ic{width:100%;height:100%;display:block}#isvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#ilabels{position:absolute;inset:0;pointer-events:none}
+.lb{position:absolute;width:184px;padding:6px 9px;font-size:12px;background:#0c1727e6;border:1px solid #2f5575;border-radius:6px;color:#dbeafe;pointer-events:auto;cursor:pointer}.lb.on,#iList button.on{border-color:var(--cyan);background:#173246}
+.iside{width:270px;border-left:1px solid var(--line);background:var(--panel);padding:14px;overflow:auto}#iList{display:flex;flex-direction:column;gap:6px}#iList button{text-align:left;font-size:12px}#iDesc{margin-top:14px;font-size:12px;line-height:1.55;color:#b6c8dc}#iDesc b{color:#fff}
+@media(max-width:700px){.ibody{flex-direction:column}.iside{width:auto;max-height:34%;border-left:0;border-top:1px solid var(--line)}.lb{width:130px;font-size:10px}.lg{display:none}.ibar{flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -88,7 +100,7 @@ footer{font-size:10px;color:#7086a1;padding-top:10px}
   <h3>Visualização</h3>
   <div class="field"><label>Estilo das conexões</label><select id="lineStyle"><option value="straight">Linhas retas</option><option value="elbow">Linhas em ângulo</option></select></div>
   <div class="field"><label>Plano de referência</label><select id="gridToggle"><option value="on">Exibir grade</option><option value="off">Ocultar grade</option></select></div>
-  <button id="deleteAll" class="danger" style="width:100%">Limpar projeto</button>
+  <div class="field"><label>Rótulos nas conexões</label><select id="linkLabels"><option value="on">Exibir tipo da conexão</option><option value="off">Ocultar</option></select></div><button id="deleteAll" class="danger" style="width:100%">Limpar projeto</button>
  </div>
  <footer>ADPS Tech Solutions · Ferramenta de documentação visual</footer>
 </aside>
@@ -98,7 +110,8 @@ footer{font-size:10px;color:#7086a1;padding-top:10px}
  <div class="viewtools"><button id="topView">Vista superior</button><button id="isoView">Isométrica</button></div>
  <div class="status" id="status">Pronto · 0 equipamentos · 0 conexões</div>
  <div id="runtimeError" hidden style="position:absolute;left:12px;right:12px;bottom:48px;background:#5b2028;color:#fff;padding:12px;border-radius:8px;z-index:5;font-size:12px"></div>
- <div class="empty" id="empty"><div><strong>Monte sua topologia de rede</strong>Adicione roteadores, switches, OLTs, ONUs e outros elementos pelo painel esquerdo.</div></div>
+ <button id="vlegendToggle" class="vlt" hidden></button><div id="vlegend" class="lg"></div>
+  <div class="empty" id="empty"><div><strong>Monte sua topologia de rede</strong>Adicione roteadores, switches, OLTs, ONUs e outros elementos pelo painel esquerdo.</div></div>
 </section>
 <aside class="right">
  <div class="section"><h3>Propriedades</h3><div id="propsEmpty">Selecione um equipamento na área 3D ou na lista para editar suas informações.</div>
@@ -108,12 +121,13 @@ footer{font-size:10px;color:#7086a1;padding-top:10px}
   <div class="field"><label>Endereço IP</label><input id="propIp" placeholder="Ex.: 192.168.1.1"></div>
   <div class="field"><label>Informações adicionais</label><input id="propInfo" placeholder="Portas, VLAN, localização..."></div>
   <div class="field"><label>Cor do equipamento</label><input id="propColor" type="color" value="#35a9bd" style="height:38px;padding:3px"></div>
-  <div class="prop-actions"><button id="duplicate">Duplicar</button><button id="deleteOne" class="danger">Excluir</button></div>
+  <div class="prop-actions"><button id="inspectBtn" class="primary">Ver aberto</button><button id="duplicate">Duplicar</button><button id="deleteOne" class="danger">Excluir</button></div>
  </div></div>
  <div class="section"><h3>Conexões</h3><small class="hint">Ative “Conectar”, clique no equipamento de origem e depois no destino. Clique em uma conexão para removê-la.</small><div id="connectionsList" style="margin-top:10px"></div></div>
- <div class="section"><h3>Legenda</h3><small class="hint">🟦 Equipamentos de rede<br>🟩 Infraestrutura óptica<br>🟨 Clientes / endpoints<br>Linhas representam enlaces físicos ou lógicos.</small></div>
+ <div class="section"><h3>Legenda</h3><div id="legendBox"></div></div>
 </aside>
 </main>
+<div id="insp" hidden><div class="ibar"><b id="itTitle"></b><span class="sp"></span><label>Abertura <input type="range" id="iOpen" min="0" max="100" value="0"></label><button id="iToggle">Fechar</button><button id="iSpin">Girar</button><button id="iClose">Sair (Esc)</button></div><div class="ibody"><div class="icv"><canvas id="ic"></canvas><svg id="isvg"></svg><div id="ilabels"></div></div><div class="iside"><h3>Componentes</h3><div id="iList"></div><div id="iDesc"></div></div></div></div>
 <script type="importmap">
 {
   "imports": {
@@ -134,6 +148,7 @@ window.addEventListener('unhandledrejection', function(e) {
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+import {RoundedBoxGeometry} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 const canvas=document.querySelector('#stage'), viewport=document.querySelector('#viewport');
 const scene=new THREE.Scene(); scene.background=new THREE.Color('#0b1525');
@@ -151,7 +166,7 @@ const defs={
 };
 function mat(color,roughness=.55){return new THREE.MeshStandardMaterial({color,roughness,metalness:.18})}
 function box(w,h,d,m,x=0,y=0,z=0){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;return o}
-function makeModel(type,color){
+function legacyModel(type,color){
  const g=new THREE.Group(),m=mat(color),dark=mat('#15263a'),led=mat('#57e6a2');
  if(type==='router'){g.add(box(2.3,.35,1.35,m,0,.25,0));for(let x of [-.75,-.25,.25,.75]){const a=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.85,8),dark);a.position.set(x,.82,-.4);a.rotation.z=-.13;g.add(a)}}
  else if(type==='switch'||type==='onu'){g.add(box(type==='switch'?2.5:.95,.35,type==='switch'?.9:.75,m,0,.25,0));for(let i=0;i<(type==='switch'?8:2);i++){g.add(box(.12,.07,.08,dark,-1+i*.28,.31,-.47));}for(let i=0;i<3;i++){const l=new THREE.Mesh(new THREE.SphereGeometry(.055,10,8),led);l.position.set(-.25+i*.22,.47,-.2);g.add(l)}}
@@ -179,20 +194,164 @@ function makeModel(type,color){
  else if(type==='nvr'){g.add(box(1.8,.38,1.1,m,0,.3,0));for(let i=0;i<4;i++)g.add(box(.16,.08,.06,dark,-.55+i*.32,.42,-.56));}
  return g;
 }
+/* ===== ADPS v3: modelos detalhados (peças separáveis) ===== */
+const $=s=>document.querySelector(s);
+const CON={cable:{label:'Cabo Ethernet (UTP)',short:'Cabo UTP',color:'#39c6d8'},wifi:{label:'Wi-Fi (sem fio)',short:'Wi-Fi',color:'#a99aff',dash:1},fiber:{label:'Fibra óptica',short:'Fibra',color:'#45d49a'}};
+const UH={switch:1,nvr:1,server:2,olt:3}, slotY=s=>.12+s*.2;
+const lp=(obj,rack)=>rack?[2.6,.1,.6]:[0,(obj.userData.top||1.5)+.45,0];
+const MC={};
+function mt(k,c){const id=k+c;if(MC[id])return MC[id];let m;if(k==='le')m=new THREE.MeshBasicMaterial({color:c});else{const P={pl:[.42,.05],me:[.38,.85],pc:[.5,.2],go:[.3,.9],gl:[.05,.1]}[k];m=new THREE.MeshStandardMaterial({color:c,roughness:P[0],metalness:P[1]});if(k==='gl'){m.transparent=true;m.opacity=.25;m.depthWrite=false}}return MC[id]=m}
+function bx(g,w,h,d,m,x=0,y=0,z=0,r=0){const o=new THREE.Mesh(r?new RoundedBoxGeometry(w,h,d,3,r):new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o}
+function cy(g,r,h,m,x=0,y=0,z=0,ax='y',r2=r){const o=new THREE.Mesh(new THREE.CylinderGeometry(r2,r,h,28),m);o.position.set(x,y,z);if(ax==='x')o.rotation.z=Math.PI/2;if(ax==='z')o.rotation.x=Math.PI/2;o.castShadow=true;g.add(o);return o}
+function mk(list){const g=new THREE.Group();g.userData.parts=[];for(const s of list){const pg=new THREE.Group();if(s.p)pg.position.set(...s.p);s.f(pg);g.add(pg);g.userData.parts.push({key:s.k,name:s.n,desc:s.d,g:pg,base:pg.position.clone(),o:s.o||[0,0,0],r:s.r||[0,0,0],sc:s.sc})}return g}
+function setOpen(g,t){for(const p of g.userData.parts){p.g.position.set(p.base.x+p.o[0]*t,p.base.y+p.o[1]*t,p.base.z+p.o[2]*t);p.g.rotation.set(p.r[0]*t,p.r[1]*t,p.r[2]*t)}}
+function rj(g,x,y,z,n,sp,col){const dk=mt('pl','#0b0f14'),me=mt('me','#c9d1da'),go=mt('go','#d8b04a');for(let i=0;i<n;i++){const px=x+i*sp;bx(g,.095,.07,.012,me,px,y,z);bx(g,.075,.052,.03,dk,px,y,z-.005);bx(g,.05,.008,.02,go,px,y-.012,z+.002);bx(g,.014,.01,.008,mt('le',col||'#4cf0a0'),px-.03,y+.047,z+.008)}}
+function perfTex(){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle='rgba(18,24,34,.55)';x.fillRect(0,0,128,128);x.fillStyle='#050810';for(let i=0;i<8;i++)for(let j=0;j<8;j++){x.beginPath();x.arc(8+i*16,8+j*16,4,0,7);x.fill()}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,10);return new THREE.MeshStandardMaterial({map:t,transparent:true,side:THREE.DoubleSide,roughness:.6,metalness:.4})}
+
+/* Equipamento de gabinete (switch, OLT, servidor, NVR, ONU) */
+function encl(o){const {w,h,d,c}=o,me=mt('me','#aeb9c6'),dk=mt('pl','#10161d'),sh=mt('pl',c),pc=mt('pc','#0d6a4e'),fp=mt('me','#c9d1da');
+ return mk([
+ {k:'base',n:'Chassi metálico',d:'Estrutura de aço que sustenta e protege todos os componentes.',f:g=>{bx(g,w,.025,d,me,0,.0125);bx(g,w,h,.02,me,0,h/2,-d/2);bx(g,.02,h,d,me,-w/2,h/2);bx(g,.02,h,d,me,w/2,h/2);for(const x of[-w/2+.12,w/2-.12])for(const z of[-d/2+.1,d/2-.1])cy(g,.03,.02,dk,x,-.01,z)}},
+ {k:'psu',n:'Fonte de alimentação',o:[-.7,.7,-.5],d:'Converte a energia da rede elétrica (AC) nas tensões internas (DC).',f:g=>{bx(g,.42,h*.8,.38,mt('me','#cfd6de'),-w/2+.3,h*.45,-d/2+.3);bx(g,.1,.05,.03,dk,-w/2+.3,h*.45,-d/2+.08)}},
+ {k:'fans',n:'Ventiladores',o:[.8,.7,-.4],d:'Mantêm o fluxo de ar que resfria o processador e a fonte.',f:g=>{for(let i=0;i<2;i++){const x=w/2-.2-i*.3;cy(g,.12,.05,dk,x,h*.5,-d/2+.14,'z');cy(g,.045,.06,me,x,h*.5,-d/2+.14,'z')}}},
+ {k:'board',n:o.bays?'Placa-mãe (CPU / memória)':'Placa principal',o:[0,.5,0],d:'PCB com processador, memória e circuitos de comutação/interface.',f:g=>{bx(g,w-.1,.02,d-.15,pc,0,.07);bx(g,.28,.04,.28,dk,0,.1,-.05);bx(g,.3,.05,.3,me,0,.14,-.05);for(let i=0;i<8;i++)bx(g,.026,.04,.3,me,-.12+i*.034,.18,-.05);for(let i=0;i<6;i++)bx(g,.14,.03,.1,dk,-w/2+.5+i*.2,.095,.2);if(o.bays){for(let i=0;i<4;i++)bx(g,.03,.05,.4,dk,.35+i*.06,.11,-.05)}}},
+ {k:'ports',n:o.cards?'Placas de linha GPON':o.bays?'Baias de discos':o.sc?'Conectores (óptico/LAN)':'Painel frontal e portas',o:[0,0,.9],d:o.cards?'Cada placa possui portas SFP PON, uma para cada rede óptica atendida.':o.bays?'Discos rígidos hot-swap removíveis pela frente.':'Interfaces RJ45/SFP com LEDs de link e atividade.',f:g=>{
+  if(o.cards){for(let i=0;i<8;i++){const x=-w/2+.15+i*.22;bx(g,.19,h-.05,.03,i<6?fp:mt('me','#aab5c2'),x,h/2,d/2);if(i<6)for(let j=0;j<4;j++){bx(g,.06,.04,.04,dk,x,.1+j*.1,d/2+.01);bx(g,.01,.01,.01,mt('le',j%2?'#4cf0a0':'#ffb347'),x+.045,.1+j*.1,d/2+.03)}}}
+  else if(o.bays){bx(g,w,h,.03,dk,0,h/2,d/2);const R=h>.3?2:1,N=4,bw=(w-.2)/N;for(let r=0;r<R;r++)for(let i=0;i<N;i++){const x=-w/2+.1+bw*(i+.5),y=(h/R)*(r+.5);bx(g,bw-.03,h/R-.05,.04,mt('me','#2b343f'),x,y,d/2+.01);bx(g,bw*.5,.012,.02,me,x,y+.01,d/2+.04);bx(g,.014,.014,.01,mt('le','#4cf0a0'),x+bw*.35,y-.02,d/2+.035)}}
+  else{bx(g,w,h,.03,fp,0,h/2,d/2);bx(g,.05,h,.03,me,-w/2-.03,h/2,d/2);bx(g,.05,h,.03,me,w/2+.03,h/2,d/2);const rows=o.rows||[12,12],ys=rows.length>1?[h*.72,h*.3]:[h/2];rows.forEach((n,i)=>rj(g,-w/2+.2,ys[i],d/2+.012,n,.115));
+   if(o.sc){cy(g,.035,.07,mt('le','#3fbf5a'),w/2-.22,h/2,d/2+.04,'z')}else if(rows.length>1){for(let i=0;i<2;i++){bx(g,.14,.07,.05,dk,w/2-.28+i*.17,h*.5,d/2+.01);bx(g,.1,.03,.04,me,w/2-.28+i*.17,h*.5,d/2+.02)}}
+   bx(g,.2,.02,.01,sh,-w/2+.13,h-.025,d/2+.02)}}},
+ {k:'cover',n:'Tampa superior',o:[0,1.3,0],d:'Tampa com aberturas de ventilação.',f:g=>{bx(g,w+.01,.02,d,sh,0,h+.01,0,.01);for(let i=0;i<9;i++)bx(g,.55,.004,.025,dk,w*.12,h+.022,-d/2+.2+i*.07)}}])}
+
+function routerM(c){const sh=mt('pl',c),dk=mt('pl','#10161d'),pc=mt('pc','#0d6a4e'),me=mt('me','#b8c2ce');
+ return mk([
+ {k:'base',n:'Base e pés de borracha',d:'Base plástica com pés antiderrapantes e fixação para parede.',f:g=>{bx(g,1.6,.05,1,dk,0,.03,0,.02);for(const x of[-.65,.65])for(const z of[-.38,.38])cy(g,.05,.03,mt('pl','#050608'),x,0,z)}},
+ {k:'board',n:'Placa principal (SoC + Wi-Fi)',o:[0,.55,0],d:'Processador, memória, flash e módulos de rádio Wi-Fi com blindagem.',f:g=>{bx(g,1.45,.02,.85,mt('pc','#0d6a4e'),0,.1);bx(g,.3,.04,.3,dk,-.2,.13);bx(g,.32,.04,.32,me,-.2,.17);for(let i=0;i<9;i++)bx(g,.02,.05,.3,me,-.33+i*.04,.21);bx(g,.3,.04,.22,me,.4,.13,-.2);bx(g,.22,.03,.12,dk,.4,.12,.22)}},
+ {k:'ports',n:'Portas WAN / LAN / USB',o:[0,0,.75],d:'4 portas LAN Gigabit, 1 WAN (azul), USB e entrada de energia.',f:g=>{bx(g,1.5,.2,.025,dk,0,.17,.5);rj(g,-.5,.17,.51,4,.14);rj(g,.28,.17,.51,1,0,'#4aa8ff');bx(g,.1,.05,.03,mt('me','#e6ebf0'),.5,.17,.52);cy(g,.025,.03,me,.62,.17,.52,'z')}},
+ {k:'antennas',n:'Antenas Wi-Fi',o:[0,.7,-.3],d:'Quatro antenas articuladas (2,4 GHz e 5 GHz).',f:g=>{for(const x of[-.65,-.22,.22,.65]){cy(g,.04,.06,dk,x,.3,-.45);const a=cy(g,.022,.9,dk,x,.78,-.45);a.rotation.z=x<0?.08:-.08}}},
+ {k:'cover',n:'Carcaça superior',o:[0,1.2,0],d:'Tampa com ventilação passiva e LEDs de status.',f:g=>{bx(g,1.6,.12,1,sh,0,.26,0,.05);for(let i=0;i<10;i++)bx(g,.7,.004,.02,dk,-.3,.33,-.3+i*.07);for(let i=0;i<4;i++)bx(g,.03,.01,.03,mt('le','#4cf0a0'),.45+i*.07,.325,.4)}}])}
+
+function apM(c){const dk=mt('pl','#10161d'),me=mt('me','#b8c2ce');
+ return mk([
+ {k:'mount',n:'Placa de fixação',o:[0,-.5,0],d:'Suporte para fixação em teto ou parede.',f:g=>{cy(g,.7,.04,me,0,.02);bx(g,.3,.03,.1,dk,0,.05)}},
+ {k:'board',n:'Placa com antenas e rádio',o:[0,.45,0],d:'PCB circular com SoC, rádios Wi-Fi e elementos de antena.',f:g=>{cy(g,.6,.03,mt('pc','#0d6a4e'),0,.1);bx(g,.28,.04,.28,dk,0,.14);for(let i=0;i<4;i++){const a=i*Math.PI/2+.8;bx(g,.12,.02,.2,mt('go','#d8b04a'),Math.cos(a)*.42,.13,Math.sin(a)*.42).rotation.y=-a}}},
+ {k:'cover',n:'Domo superior',o:[0,1.1,0],d:'Cobertura plástica transparente a RF com LED de status.',f:g=>{cy(g,.74,.2,mt('pl',c),0,.24,0,'y',.7);const t=new THREE.Mesh(new THREE.TorusGeometry(.5,.012,8,40),mt('le','#4cf0a0'));t.rotation.x=Math.PI/2;t.position.y=.345;g.add(t)}}])}
+
+function rackM(c){const fr=mt('me','#3a4452'),dk=mt('pl','#0d121a'),pf=perfTex();
+ return mk([
+ {k:'base',n:'Base e pés niveladores',d:'Plinto reforçado com pés de ajuste de nível.',f:g=>{bx(g,2.05,.1,1.2,dk,0,.05,0,.02);for(const x of[-.9,.9])for(const z of[-.5,.5])cy(g,.06,.06,mt('me','#9aa7b6'),x,-.03,z)}},
+ {k:'frame',n:'Montantes 19" (unidades U)',d:'Quatro colunas com furação padronizada em U para fixar equipamentos.',f:g=>{for(const x of[-.97,.97])for(const z of[-.55,.55])bx(g,.06,2.7,.06,fr,x,1.45,z);for(const y of[.12,2.78])for(const x of[-.97,.97])bx(g,.06,.04,1.1,fr,x,y,0);for(let u=0;u<13;u++)for(const x of[-.97,.97])bx(g,.012,.03,.01,mt('le','#6f7f92'),x,.22+u*.2,.585)}},
+ {k:'top',n:'Tampa superior c/ ventilação',o:[0,1.3,0],d:'Tampa com exaustores para saída de ar quente.',f:g=>{bx(g,2.05,.06,1.2,fr,0,2.84,0,.01);for(const x of[-.4,.4])cy(g,.22,.02,dk,x,2.88,0)}},
+ {k:'sideL',n:'Painel lateral esquerdo',sc:false,o:[-1.2,0,0],d:'Painel removível perfurado.',f:g=>bx(g,.03,2.65,1.1,pf,-1.02,1.45,0)},
+ {k:'sideR',n:'Painel lateral direito',sc:false,o:[1.2,0,0],d:'Painel removível perfurado.',f:g=>bx(g,.03,2.65,1.1,pf,1.02,1.45,0)},
+ {k:'door',n:'Porta frontal',sc:false,p:[-1,1.45,.6],r:[0,-1.7,0],d:'Porta com fechadura e tela perfurada para ventilação.',f:g=>{bx(g,2,2.65,.03,pf,1,0,0);bx(g,.05,.3,.05,mt('me','#c9d1da'),1.9,0,.04)}},
+ {k:'pdu',n:'Régua de energia (PDU)',o:[.55,0,-.5],d:'Distribui energia elétrica aos equipamentos.',f:g=>{bx(g,.08,1.5,.07,dk,.82,1.0,-.42);for(let i=0;i<8;i++)bx(g,.09,.08,.03,mt('me','#9aa7b6'),.82,.45+i*.17,-.38)}}])}
+
+function pcM(c){const dk=mt('pl','#10161d'),pc=mt('pc','#0d6a4e'),me=mt('me','#b8c2ce');
+ return mk([
+ {k:'case',n:'Gabinete',d:'Estrutura do gabinete torre com fonte e baia de discos.',f:g=>{bx(g,.6,.03,1.1,dk,.55,.02);bx(g,.6,.03,1.1,dk,.55,1.38);bx(g,.02,1.4,1.1,dk,.25,.7);bx(g,.6,1.4,.03,mt('pl',c),.55,.7,.55,.01);bx(g,.6,1.4,.03,dk,.55,.7,-.55);bx(g,.54,.24,.3,mt('me','#cfd6de'),.55,.2,-.3);for(let i=0;i<5;i++)bx(g,.4,.008,.02,dk,.55,.5+i*.12,.57)}},
+ {k:'board',n:'Placa-mãe, CPU e memória',o:[1,0,0],d:'Processador com cooler, módulos de RAM e slots de expansão.',f:g=>{bx(g,.02,.85,.8,pc,.3,.8,-.05);cy(g,.12,.12,me,.37,.95,-.05,'x');for(let i=0;i<4;i++)bx(g,.015,.2,.03,dk,.33,.95,.2+i*.05);bx(g,.1,.1,.55,mt('pl','#1f2933'),.38,.55,.05)}},
+ {k:'side',n:'Painel lateral de vidro',o:[2,0,0],d:'Painel removível em vidro temperado.',f:g=>bx(g,.02,1.32,1.05,mt('gl','#9fc4e0'),.85,.7,0)},
+ {k:'monitor',n:'Monitor',d:'Tela LCD com base de apoio.',f:g=>{bx(g,.1,.3,.1,dk,-.55,.16,0);bx(g,.4,.03,.3,dk,-.55,.02);bx(g,.95,.58,.05,dk,-.55,.62,0,.02);bx(g,.88,.5,.01,mt('le','#0d2a44'),-.55,.62,.03)}}])}
+
+function mobileM(c){const dk=mt('pl','#10161d'),me=mt('me','#b8c2ce'),pc=mt('pc','#0d6a4e'),W=.5,H=1;
+ return mk([
+ {k:'rear',n:'Traseira de vidro',o:[0,0,-1],d:'Vidro traseiro com suporte a recarga sem fio.',f:g=>bx(g,W,H,.02,mt('pl',c),0,.55,-.05,.06)},
+ {k:'cam',n:'Módulo de câmeras',o:[0,0,-.65],d:'Conjunto de lentes, sensor e flash.',f:g=>{bx(g,.26,.26,.03,mt('me','#2a2f36'),-.08,.9,-.03,.04);for(const [x,y] of[[-.14,.96],[-.14,.84],[-.02,.9]])cy(g,.05,.04,dk,x,y,-.01,'z')}},
+ {k:'frame',n:'Chassi de alumínio',o:[0,0,-.3],d:'Estrutura que sustenta os componentes.',f:g=>{bx(g,W,H,.015,me,0,.55,-.025,.05)}},
+ {k:'board',n:'Placa lógica (SoC)',o:[0,0,.1],d:'Processador, memória e modem.',f:g=>{bx(g,.4,.34,.01,pc,0,.82,0);bx(g,.14,.14,.02,dk,0,.84,.01)}},
+ {k:'batt',n:'Bateria de íons de lítio',o:[0,0,.4],d:'Bateria recarregável.',f:g=>bx(g,.4,.5,.02,mt('pl','#2a2d33'),0,.38,0)},
+ {k:'screen',n:'Tela OLED',o:[0,0,.95],d:'Painel de exibição com sensor de toque.',f:g=>{bx(g,W,H,.015,dk,0,.55,.045,.06);bx(g,W-.05,H-.06,.005,mt('le','#0a1624'),0,.55,.055)}}])}
+
+const INSPROT={mobile:[Math.PI/2,0,0]};
+function makeModel(type,color,insp=false){const E={switch:()=>encl({w:1.76,h:.2,d:.9,c:color}),olt:()=>encl({w:1.76,h:.6,d:1,c:color,cards:1}),server:()=>encl({w:1.76,h:.4,d:1.05,c:color,bays:1}),nvr:()=>encl({w:1.76,h:.2,d:.9,c:color,bays:1}),onu:()=>encl({w:1,h:.28,d:.7,c:color,rows:[4],sc:1}),router:()=>routerM(color),ap:()=>apM(color),rack:()=>rackM(color),pc:()=>pcM(color),mobile:()=>mobileM(color)};
+ const g=E[type]?E[type]():mk([{k:'corpo',n:'Equipamento',d:'Modelo simplificado.',f:pg=>pg.add(legacyModel(type,color))}]);
+ g.userData.top=new THREE.Box3().setFromObject(g).max.y;g.userData.parts.forEach(p=>p.g.visible=insp||p.sc!==false);setOpen(g,0);return g}
+
+/* ===== Enquadramento automático ===== */
+function sceneBox(){const b=new THREE.Box3();devices.forEach(d=>b.union(new THREE.Box3().setFromObject(d.obj)));return b}
+function fitTo(cam,dir,b,mg=.86){const c=b.getCenter(new THREE.Vector3()),pts=[];for(const x of[b.min.x,b.max.x])for(const y of[b.min.y,b.max.y])for(const z of[b.min.z,b.max.z])pts.push(new THREE.Vector3(x,y,z));
+ cam.updateProjectionMatrix();let dist=Math.max(b.getSize(new THREE.Vector3()).length(),4),t=c.clone();
+ for(let i=0;i<10;i++){cam.position.copy(t).addScaledVector(dir,dist);cam.lookAt(t);cam.updateMatrixWorld();let a=[1e9,1e9,-1e9,-1e9];pts.forEach(p=>{const q=p.clone().project(cam);a=[Math.min(a[0],q.x),Math.min(a[1],q.y),Math.max(a[2],q.x),Math.max(a[3],q.y)]});
+  const cx=(a[0]+a[2])/2,cy_=(a[1]+a[3])/2,ex=(a[2]-a[0])/2,ey=(a[3]-a[1])/2;const k=dist*Math.tan(THREE.MathUtils.degToRad(cam.fov/2));
+  t.addScaledVector(new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld,0),cx*k*cam.aspect).addScaledVector(new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld,1),cy_*k);dist*=Math.max(ex,ey)/mg}
+ cam.position.copy(t).addScaledVector(dir,dist);cam.lookAt(t);cam.updateMatrixWorld();return t}
+function viewDir(){const d=camera.position.clone().sub(controls.target);if(d.length()<1e-3)d.set(13,13,17);return d.normalize()}
+function fitView(){if(!devices.length)return setView(13,13,17);const t=fitTo(camera,viewDir(),sceneBox(),.8);controls.target.copy(t);controls.update()}
+
+/* ===== Legendas ===== */
+function legendData(){const eq={};devices.forEach(d=>{(eq[d.type]=eq[d.type]||{n:0,c:d.color}).n++});const cn={};links.forEach(l=>cn[l.type]=(cn[l.type]||0)+1);
+ return{eq:Object.entries(eq).map(([t,v])=>({t,label:defs[t].label,color:v.c,n:v.n})),cn:Object.keys(CON).map(t=>({t,...CON[t],n:cn[t]||0}))}}
+function renderLegend(){const L=legendData();const html=`<div class="lgh">Equipamentos</div>${L.eq.length?L.eq.map(e=>`<div class="lgr"><i style="background:${e.color}"></i>${e.label}<b>×${e.n}</b></div>`).join(''):'<div class="lgr dim">—</div>'}<div class="lgh">Conexões</div>${L.cn.map(c=>`<div class="lgr ${c.n?'':'dim'}"><svg width="30" height="8"><line x1="0" y1="4" x2="30" y2="4" stroke="${c.color}" stroke-width="3" ${c.dash?'stroke-dasharray="6 4"':''}/></svg>${c.label}<b>${c.n}</b></div>`).join('')}`;
+ ['#legendBox','#vlegend'].forEach(s=>{const e=$(s);if(e)e.innerHTML=html})}
+
+/* ===== Exportação centralizada (PNG / PDF / SVG) ===== */
+const EXP={w:2000,h:1300,top:96,leg:230};
+function exportCam(){const mh=EXP.h-EXP.top-EXP.leg,cam=new THREE.PerspectiveCamera(camera.fov,EXP.w/mh,.1,1000);fitTo(cam,viewDir(),sceneBox(),.88);return cam}
+function drawLegend(x,y0,W,H){const L=legendData();x.fillStyle='#0e1829';x.fillRect(0,y0,W,H);x.fillStyle='#9eb2cc';x.font='bold 22px Arial';x.fillText('EQUIPAMENTOS UTILIZADOS',40,y0+42);x.fillText('TIPOS DE CONEXÃO',W*.72,y0+42);x.font='22px Arial';
+ L.eq.forEach((e,i)=>{const px=40+Math.floor(i/5)*320,py=y0+88+(i%5)*30;x.fillStyle=e.color;x.fillRect(px,py-18,22,22);x.fillStyle='#e8f0fb';x.fillText(`${e.label} × ${e.n}`,px+34,py)});
+ L.cn.forEach((c,i)=>{const py=y0+88+i*38,px=W*.72;x.strokeStyle=c.color;x.lineWidth=5;x.setLineDash(c.dash?[14,10]:[]);x.beginPath();x.moveTo(px,py-8);x.lineTo(px+90,py-8);x.stroke();x.setLineDash([]);x.fillStyle='#e8f0fb';x.fillText(`${c.label} (${c.n})`,px+110,py)})}
+function snapTopology(){const W=EXP.w,mh=EXP.h-EXP.top-EXP.leg,sz=renderer.getSize(new THREE.Vector2()),pr=renderer.getPixelRatio(),cam=exportCam();
+ renderer.setPixelRatio(1);renderer.setSize(W,mh,false);renderer.render(scene,cam);
+ const cv=document.createElement('canvas');cv.width=W;cv.height=EXP.h;const x=cv.getContext('2d');x.fillStyle='#0b1525';x.fillRect(0,0,W,EXP.h);x.drawImage(renderer.domElement,0,EXP.top);
+ renderer.setPixelRatio(pr);renderer.setSize(sz.x,sz.y,false);
+ x.fillStyle='#e8f0fb';x.font='bold 34px Arial';x.fillText('ADPS NETWORK 3D — Topologia de rede',40,52);x.fillStyle='#91a4bd';x.font='20px Arial';x.fillText(`${devices.length} equipamentos · ${links.length} conexões · ${new Date().toLocaleDateString('pt-BR')}`,40,80);
+ drawLegend(x,EXP.h-EXP.leg,W,EXP.leg);return cv}
+function exportSVG(){const W=EXP.w,H=EXP.h,mh=H-EXP.top-EXP.leg,cam=exportCam(),e=s=>String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+ const P=o=>{const q=o.obj.position.clone().add(new THREE.Vector3(0,.5,0)).project(cam);return[(q.x+1)/2*W,EXP.top+(1-q.y)/2*mh]};const L=legendData(),y0=H-EXP.leg;
+ let s=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Arial"><rect width="100%" height="100%" fill="#0b1525"/><text x="40" y="52" fill="#e8f0fb" font-size="34" font-weight="bold">ADPS NETWORK 3D — Topologia de rede</text><text x="40" y="80" fill="#91a4bd" font-size="20">${devices.length} equipamentos · ${links.length} conexões</text>`;
+ for(const l of links){const a=devices.find(d=>d.id===l.a),b=devices.find(d=>d.id===l.b);if(!a||!b)continue;const[x1,y1]=P(a),[x2,y2]=P(b),c=CON[l.type]||CON.cable;s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c.color}" stroke-width="5" ${c.dash?'stroke-dasharray="14 10"':''}/><text x="${(x1+x2)/2}" y="${(y1+y2)/2-8}" fill="${c.color}" font-size="16" text-anchor="middle">${c.short}</text>`}
+ for(const d of devices){const[x,y]=P(d);s+=`<rect x="${x-80}" y="${y-30}" width="160" height="60" rx="10" fill="${d.color}" stroke="#dbeafe"/><text x="${x}" y="${y-3}" text-anchor="middle" fill="#07121f" font-size="16" font-weight="bold">${e(d.name).slice(0,22)}</text><text x="${x}" y="${y+18}" text-anchor="middle" fill="#07121f" font-size="13">${defs[d.type].label}${d.ip?' · '+e(d.ip):''}</text>`}
+ s+=`<rect y="${y0}" width="${W}" height="${EXP.leg}" fill="#0e1829"/><text x="40" y="${y0+42}" fill="#9eb2cc" font-size="22" font-weight="bold">EQUIPAMENTOS UTILIZADOS</text><text x="${W*.72}" y="${y0+42}" fill="#9eb2cc" font-size="22" font-weight="bold">TIPOS DE CONEXÃO</text>`;
+ L.eq.forEach((q,i)=>{const px=40+Math.floor(i/5)*320,py=y0+88+(i%5)*30;s+=`<rect x="${px}" y="${py-18}" width="22" height="22" fill="${q.color}"/><text x="${px+34}" y="${py}" fill="#e8f0fb" font-size="22">${q.label} × ${q.n}</text>`});
+ L.cn.forEach((c,i)=>{const py=y0+88+i*38,px=W*.72;s+=`<line x1="${px}" y1="${py-8}" x2="${px+90}" y2="${py-8}" stroke="${c.color}" stroke-width="5" ${c.dash?'stroke-dasharray="14 10"':''}/><text x="${px+110}" y="${py}" fill="#e8f0fb" font-size="22">${c.label} (${c.n})</text>`});
+ downloadBlob(new Blob([s+'</svg>'],{type:'image/svg+xml'}),'topologia-adps.svg')}
+function exportProject(){const f=$('#exportFormat').value;if(f==='json')downloadBlob(new Blob([JSON.stringify(projectData(),null,2)],{type:'application/json'}),'topologia-rede-adps.json');
+ else if(f==='png'){if(!devices.length)return alert('Adicione equipamentos antes de exportar.');snapTopology().toBlob(b=>b&&downloadBlob(b,'topologia-adps.png'),'image/png')}
+ else if(f==='svg'){if(!devices.length)return alert('Adicione equipamentos antes de exportar.');exportSVG()}
+ else if(f==='csv')exportCSV();
+ else{if(!devices.length)return alert('Adicione equipamentos antes de exportar.');const url=snapTopology().toDataURL('image/png'),w=window.open('','_blank');if(!w){alert('Permita pop-ups para gerar o PDF.');return}w.document.write(`<html><head><title>Topologia ADPS</title><style>@page{size:A4 landscape;margin:8mm}body{margin:0}img{width:100%}</style></head><body><img src="${url}"><script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close()}}
+
+/* ===== Vista individual: equipamento aberto ===== */
+const I={on:false,t:0,target:1};
+function initInsp(){I.r=new THREE.WebGLRenderer({canvas:$('#ic'),antialias:true});I.r.setPixelRatio(Math.min(devicePixelRatio,2));I.s=new THREE.Scene();I.s.background=new THREE.Color('#0b1525');I.c=new THREE.PerspectiveCamera(38,1,.1,200);I.ctl=new OrbitControls(I.c,$('#ic'));I.ctl.enableDamping=true;I.ctl.autoRotateSpeed=1.2;
+ I.s.add(new THREE.HemisphereLight(0xdcecff,0x24344a,2.4));const k=new THREE.DirectionalLight(0xffffff,2.6);k.position.set(5,9,6);I.s.add(k);const f=new THREE.DirectionalLight(0x6fb6ff,1);f.position.set(-6,3,-5);I.s.add(f);I.gr=new THREE.GridHelper(14,28,0x31516b,0x1d3047);I.s.add(I.gr)}
+function resizeInsp(){const c=$('#ic'),w=c.clientWidth,h=c.clientHeight;if(w&&h&&(I.w!==w||I.h!==h)){I.w=w;I.h=h;I.r.setSize(w,h,false);I.c.aspect=w/h;I.c.updateProjectionMatrix()}}
+function openInsp(d){if(!d)return;$('#insp').hidden=false;I.on=true;if(!I.r)initInsp();if(I.m)I.s.remove(I.m);
+ const m=makeModel(d.type,d.color,true);m.traverse(o=>{if(o.isMesh&&o.material.emissive)o.material=o.material.clone()});if(INSPROT[d.type])m.rotation.set(...INSPROT[d.type]);I.s.add(m);I.m=m;I.parts=m.userData.parts;
+ setOpen(m,1);m.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(m);setOpen(m,0);I.gr.position.y=b.min.y-.05;I.t=0;I.target=1;I.sel=null;$('#iOpen').value=0;$('#iToggle').textContent='Fechar';
+ $('#itTitle').textContent=`${d.name} · ${defs[d.type].label}${d.model?' · '+d.model:''}`;
+ $('#iList').innerHTML=I.parts.map(p=>`<button data-k="${p.key}">${p.name}</button>`).join('');$('#ilabels').innerHTML=I.parts.map(p=>`<div class="lb" data-k="${p.key}">${p.name}</div>`).join('');
+ document.querySelectorAll('#iList button,#ilabels .lb').forEach(el=>el.onclick=()=>selPart(el.dataset.k));$('#iDesc').textContent='Arraste para girar, role para zoom. Clique em uma peça para ver detalhes.';
+ resizeInsp();const t=fitTo(I.c,new THREE.Vector3(.8,.65,1).normalize(),b,.6);I.ctl.target.copy(t);I.ctl.update()}
+function selPart(k){I.sel=k;I.parts.forEach(p=>p.g.traverse(o=>{if(o.isMesh&&o.material.emissive){o.material.emissive.setHex(p.key===k?0x1b6aa5:0);o.material.emissiveIntensity=.9}}));document.querySelectorAll('#iList button,#ilabels .lb').forEach(el=>el.classList.toggle('on',el.dataset.k===k));const p=I.parts.find(p=>p.key===k);$('#iDesc').innerHTML=`<b>${p.name}</b><br>${p.desc}`}
+function inspTick(){resizeInsp();if(Math.abs(I.target-I.t)>.002){I.t+=(I.target-I.t)*.1;$('#iOpen').value=Math.round(I.t*100)}else I.t=I.target;setOpen(I.m,I.t);I.ctl.update();I.m.updateMatrixWorld(true);I.r.render(I.s,I.c);
+ const W=I.w,H=I.h,side={l:[],r:[]};I.parts.forEach(p=>{const c=new THREE.Box3().setFromObject(p.g).getCenter(new THREE.Vector3()).project(I.c);const q={p,x:(c.x+1)/2*W,y:(1-c.y)/2*H};side[q.x<W/2?'l':'r'].push(q)});let svg='';
+ for(const s of['l','r']){side[s].sort((a,b)=>a.y-b.y);let prev=-40;side[s].forEach(q=>{const y=Math.min(Math.max(q.y,prev+34,24),H-24);prev=y;const el=$(`#ilabels .lb[data-k="${q.p.key}"]`);el.style.top=(y-14)+'px';el.style.left=s==='l'?'12px':'auto';el.style.right=s==='r'?'12px':'auto';const ex=s==='l'?196:W-196;svg+=`<polyline points="${ex},${y} ${ex+(s==='l'?18:-18)},${y} ${q.x},${q.y}" fill="none" stroke="#5aa9d8" stroke-width="1"/><circle cx="${q.x}" cy="${q.y}" r="3" fill="#7fd0ff"/>`})}$('#isvg').innerHTML=svg}
+$('#iClose').onclick=()=>{I.on=false;$('#insp').hidden=true};
+$('#iToggle').onclick=()=>{I.target=I.target>.5?0:1;$('#iToggle').textContent=I.target?'Fechar':'Abrir'};
+$('#iOpen').oninput=e=>{I.t=I.target=e.target.value/100;$('#iToggle').textContent=I.target>.5?'Fechar':'Abrir'};
+$('#iSpin').onclick=()=>{I.ctl.autoRotate=!I.ctl.autoRotate};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&I.on)$('#iClose').click()});
+$('#inspectBtn').onclick=()=>openInsp(selected);
+canvas.addEventListener('dblclick',e=>{pointer(e);const h=raycaster.intersectObjects(devices.map(d=>d.obj),true);if(h.length){let o=h[0].object;while(o.parent&&!o.userData.id)o=o.parent;openInsp(devices.find(x=>x.id===o.userData.id))}});
+$('#linkLabels').onchange=rebuildLinks;$('#vlegendToggle').onclick=()=>{$('#vlegend').hidden=!$('#vlegend').hidden};
+function makeTag(text,color){const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.fillStyle='rgba(7,17,30,.9)';x.beginPath();x.roundRect(4,8,248,48,14);x.fill();x.strokeStyle=color;x.lineWidth=3;x.stroke();x.fillStyle='#eaf5ff';x.font='bold 26px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(text,128,33);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}));s.scale.set(1.3,.32,1);s.renderOrder=5;return s}
+
 function addDevice(type,pos=null,data={}){
  if(!pos){const n=devices.length;pos={x:((n%3)-1)*1.9,z:((Math.floor(n/3)%3)-1)*1.9};}
  const id=data.id||'EQ-'+String(nextId++).padStart(3,'0');const def=defs[type]||defs.router;
  let rackId=data.rackId||null, rackSlot=data.rackSlot||0;
  if(!data.id && selected && selected.type==='rack' && ['switch','olt','server','nvr'].includes(type)){
-   rackId=selected.id; rackSlot=devices.filter(d=>d.rackId===rackId).length;
-   pos={x:selected.obj.position.x,z:selected.obj.position.z-.68};
+   rackId=selected.id; rackSlot=devices.filter(d=>d.rackId===rackId).reduce((s,d)=>s+(UH[d.type]||1),0);
+   pos={x:selected.obj.position.x,z:selected.obj.position.z+.05};
  }
- const obj=makeModel(type,data.color||def.color);obj.position.set(pos.x,rackId?(0.48+rackSlot*.22):0,pos.z);obj.userData={id,type};
- const label=makeLabel(data.name||id);label.position.set(0,2.0,0);obj.add(label);
- scene.add(obj);const d={id,type,name:data.name||def.label+' '+id,model:data.model||'',ip:data.ip||'',info:data.info||'',color:data.color||def.color,rackId,rackSlot,obj,label};devices.push(d);select(d);controls.target.set(pos.x,0,pos.z);refresh();return d;
+ const obj=makeModel(type,data.color||def.color);obj.position.set(pos.x,rackId?slotY(rackSlot):0,pos.z);Object.assign(obj.userData,{id,type});
+ const label=makeLabel(data.name||id);label.position.set(...lp(obj,rackId));obj.add(label);
+ scene.add(obj);const d={id,type,name:data.name||def.label+' '+id,model:data.model||'',ip:data.ip||'',info:data.info||'',color:data.color||def.color,rackId,rackSlot,obj,label};devices.push(d);select(d);refresh();fitView();return d;
 }
 function makeLabel(text){const c=document.createElement('canvas');c.width=512;c.height=96;const x=c.getContext('2d');x.fillStyle='rgba(7,17,30,.88)';x.beginPath();x.roundRect(4,4,504,88,16);x.fill();x.fillStyle='#eaf5ff';x.font='bold 32px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(text.slice(0,28),256,49);const t=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true}));s.scale.set(3.4,.64,1);return s}
-function updateLabel(d){d.obj.remove(d.label);d.label.material.map.dispose();d.label=makeLabel(d.name);d.label.position.set(0,2,0);d.obj.add(d.label)}
+function updateLabel(d){d.obj.remove(d.label);d.label.material.map.dispose();d.label=makeLabel(d.name);d.label.position.set(...lp(d.obj,d.rackId));d.obj.add(d.label)}
 function addLink(a,b,type=document.querySelector('#connectionType')?.value||'cable',saved=false){
  if(a===b||links.some(l=>(l.a===a.id&&l.b===b.id)||(l.a===b.id&&l.b===a.id)))return;
  const line=new THREE.Group();const p1=a.obj.position.clone().add(new THREE.Vector3(0,.48,0)),p2=b.obj.position.clone().add(new THREE.Vector3(0,.48,0));
@@ -204,34 +363,32 @@ function addLink(a,b,type=document.querySelector('#connectionType')?.value||'cab
    const curve=new THREE.CatmullRomCurve3(points);const color=type==='fiber'?'#45d49a':'#39c6d8';
    const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,32,type==='fiber'?.045:.035,7,false),new THREE.MeshStandardMaterial({color,emissive:type==='fiber'?'#145b3b':'#0b5360',emissiveIntensity:.45}));line.add(mesh);
  }
- line.userData={a:a.id,b:b.id,type};scene.add(line);links.push({a:a.id,b:b.id,type,obj:line});refresh()
+ if($('#linkLabels').value==='on'){const tg=makeTag((CON[type]||CON.cable).short,(CON[type]||CON.cable).color);tg.position.copy(p1.clone().lerp(p2,.5)).add(new THREE.Vector3(0,.3,0));line.add(tg)}line.userData={a:a.id,b:b.id,type};scene.add(line);links.push({a:a.id,b:b.id,type,obj:line});refresh()
 }
 function rebuildLinks(){for(const l of links)scene.remove(l.obj);const old=links.map(({a,b,type})=>({a,b,type}));links=[];old.forEach(l=>{const a=devices.find(d=>d.id===l.a),b=devices.find(d=>d.id===l.b);if(a&&b)addLink(a,b,l.type,true)})}
 function select(d){selected=d;document.querySelector('#propsEmpty').hidden=!!d;document.querySelector('#props').hidden=!d;if(d){propName.value=d.name;propModel.value=d.model;propIp.value=d.ip;propInfo.value=d.info;propColor.value=d.color}refresh()}
-function refresh(){document.querySelector('#empty').style.display=devices.length?'none':'grid';document.querySelector('#status').textContent=`${connectMode?'Modo conexão · ':'Pronto · '}${devices.length} equipamentos · ${links.length} conexões`;document.querySelector('#deviceList').innerHTML=devices.length?devices.map(d=>`<div class="listitem ${selected===d?'active':''}" data-id="${d.id}"><span>${defs[d.type].label}<br><small>${d.name}</small></span><small>${d.id}</small></div>`).join(''):'<small class="hint">Nenhum equipamento adicionado.</small>';document.querySelectorAll('.listitem').forEach(el=>el.onclick=()=>select(devices.find(d=>d.id===el.dataset.id)));document.querySelector('#connectionsList').innerHTML=links.length?links.map((l,i)=>`<div class="listitem" data-link="${i}">${l.a} ↔ ${l.b}<small>${l.type==='wifi'?'Wi-Fi tracejado':l.type==='fiber'?'Fibra óptica':'Cabo'} · ×</small></div>`).join(''):'<small class="hint">Nenhuma conexão.</small>';document.querySelectorAll('[data-link]').forEach(el=>el.onclick=()=>{const i=+el.dataset.link;scene.remove(links[i].obj);links.splice(i,1);refresh()})}
+function refresh(){renderLegend();document.querySelector('#empty').style.display=devices.length?'none':'grid';document.querySelector('#status').textContent=`${connectMode?'Modo conexão · ':'Pronto · '}${devices.length} equipamentos · ${links.length} conexões`;document.querySelector('#deviceList').innerHTML=devices.length?devices.map(d=>`<div class="listitem ${selected===d?'active':''}" data-id="${d.id}"><span>${defs[d.type].label}<br><small>${d.name}</small></span><small>${d.id}</small></div>`).join(''):'<small class="hint">Nenhum equipamento adicionado.</small>';document.querySelectorAll('.listitem').forEach(el=>el.onclick=()=>select(devices.find(d=>d.id===el.dataset.id)));document.querySelector('#connectionsList').innerHTML=links.length?links.map((l,i)=>`<div class="listitem" data-link="${i}">${l.a} ↔ ${l.b}<small>${l.type==='wifi'?'Wi-Fi tracejado':l.type==='fiber'?'Fibra óptica':'Cabo'} · ×</small></div>`).join(''):'<small class="hint">Nenhuma conexão.</small>';document.querySelectorAll('[data-link]').forEach(el=>el.onclick=()=>{const i=+el.dataset.link;scene.remove(links[i].obj);links.splice(i,1);refresh()})}
 function pointer(e){const r=canvas.getBoundingClientRect();mouse.x=((e.clientX-r.left)/r.width)*2-1;mouse.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(mouse,camera)}
 canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;pointer(e);const hits=raycaster.intersectObjects(devices.map(d=>d.obj),true);if(hits.length){let o=hits[0].object;while(o.parent&&!o.userData.id)o=o.parent;const d=devices.find(x=>x.id===o.userData.id);if(!d)return;if(connectMode){if(!connectFrom){connectFrom=d;select(d)}else{addLink(connectFrom,d);connectFrom=null}return}select(d);if(raycaster.ray.intersectPlane(plane,hit)){dragging=d;dragOffset.copy(d.obj.position).sub(hit);controls.enabled=false;canvas.setPointerCapture(e.pointerId)}}else if(connectMode){connectFrom=null}else{select(null)}});
-canvas.addEventListener('pointermove',e=>{if(!dragging)return;pointer(e);if(raycaster.ray.intersectPlane(plane,hit)){dragging.obj.position.x=hit.x+dragOffset.x;dragging.obj.position.z=hit.z+dragOffset.z;devices.filter(d=>d.rackId===dragging.id).forEach((d)=>{d.obj.position.x=dragging.obj.position.x;d.obj.position.z=dragging.obj.position.z-.68});rebuildLinks()}});
+canvas.addEventListener('pointermove',e=>{if(!dragging)return;pointer(e);if(raycaster.ray.intersectPlane(plane,hit)){dragging.obj.position.x=hit.x+dragOffset.x;dragging.obj.position.z=hit.z+dragOffset.z;devices.filter(d=>d.rackId===dragging.id).forEach((d)=>{d.obj.position.x=dragging.obj.position.x;d.obj.position.z=dragging.obj.position.z+.05});rebuildLinks()}});
 canvas.addEventListener('pointerup',()=>{dragging=null;controls.enabled=true});
 document.querySelectorAll('.device').forEach(el=>el.onclick=()=>addDevice(el.dataset.type));
 document.querySelector('#connectMode').onclick=e=>{connectMode=!connectMode;connectFrom=null;e.currentTarget.classList.toggle('primary',connectMode);e.currentTarget.textContent=connectMode?'✓ Clique em dois equipamentos':'↔ Conectar';refresh()};
 document.querySelector('#lineStyle').onchange=rebuildLinks;document.querySelector('#gridToggle').onchange=e=>grid.visible=e.target.value==='on';
-['propName','propModel','propIp','propInfo','propColor'].forEach((id)=>document.getElementById(id).addEventListener('input',e=>{if(!selected)return;const key={propName:'name',propModel:'model',propIp:'ip',propInfo:'info',propColor:'color'}[id];selected[key]=e.target.value;if(key==='name')updateLabel(selected);if(key==='color'){scene.remove(selected.obj);selected.obj=makeModel(selected.type,selected.color);selected.obj.position.set(selected.obj.position.x,selected.rackId?(0.48+selected.rackSlot*.22):0,selected.obj.position.z);selected.obj.userData={id:selected.id,type:selected.type};selected.obj.add(selected.label);scene.add(selected.obj);rebuildLinks()}refresh()}));
+['propName','propModel','propIp','propInfo','propColor'].forEach((id)=>document.getElementById(id).addEventListener('input',e=>{if(!selected)return;const key={propName:'name',propModel:'model',propIp:'ip',propInfo:'info',propColor:'color'}[id];selected[key]=e.target.value;if(key==='name')updateLabel(selected);if(key==='color'){scene.remove(selected.obj);selected.obj=makeModel(selected.type,selected.color);selected.obj.position.set(selected.obj.position.x,selected.rackId?slotY(selected.rackSlot):0,selected.obj.position.z);Object.assign(selected.obj.userData,{id:selected.id,type:selected.type});selected.obj.add(selected.label);scene.add(selected.obj);rebuildLinks()}refresh()}));
 document.querySelector('#deleteOne').onclick=()=>{if(!selected)return;const id=selected.id;const removeIds=new Set([id,...devices.filter(d=>d.rackId===id).map(d=>d.id)]);devices.filter(d=>removeIds.has(d.id)).forEach(d=>scene.remove(d.obj));devices=devices.filter(d=>!removeIds.has(d.id));links.filter(l=>removeIds.has(l.a)||removeIds.has(l.b)).forEach(l=>scene.remove(l.obj));links=links.filter(l=>!removeIds.has(l.a)&&!removeIds.has(l.b));select(null);refresh()};
 document.querySelector('#duplicate').onclick=()=>{if(!selected)return;const d=selected;addDevice(d.type,{x:d.obj.position.x+1.5,z:d.obj.position.z+1.5},{name:d.name+' cópia',model:d.model,ip:d.ip,info:d.info,color:d.color})};
 document.querySelector('#deleteAll').onclick=()=>{if(!confirm('Apagar todos os equipamentos e conexões?'))return;devices.forEach(d=>scene.remove(d.obj));links.forEach(l=>scene.remove(l.obj));devices=[];links=[];nextId=1;select(null);refresh()};
 document.querySelector('#saveBtn').onclick=()=>{const data={app:'ADPS Network 3D',version:1,devices:devices.map(d=>({id:d.id,type:d.type,name:d.name,model:d.model,ip:d.ip,info:d.info,color:d.color,x:d.obj.position.x,z:d.obj.position.z})),links:links.map(l=>({a:l.a,b:l.b}))};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='topologia-rede-adps.json';a.click();URL.revokeObjectURL(a.href)};
 document.querySelector('#loadBtn').onclick=()=>document.querySelector('#fileInput').click();
-document.querySelector('#fileInput').onchange=async e=>{try{const data=JSON.parse(await e.target.files[0].text());devices.forEach(d=>scene.remove(d.obj));links.forEach(l=>scene.remove(l.obj));devices=[];links=[];nextId=1;data.devices.forEach(d=>{const n=addDevice(d.type,{x:d.x,z:d.z},{...d,rackId:d.rackId,rackSlot:d.rackSlot});if(Number.isFinite(d.y))n.obj.position.y=d.y;const num=parseInt(d.id.split('-').pop());if(Number.isFinite(num))nextId=Math.max(nextId,num+1)});(data.links||[]).forEach(l=>{const a=devices.find(d=>d.id===l.a),b=devices.find(d=>d.id===l.b);if(a&&b)addLink(a,b,l.type||'cable',true)});select(null)}catch(err){alert('Não foi possível importar este projeto JSON.')}e.target.value=''};
+document.querySelector('#fileInput').onchange=async e=>{try{const data=JSON.parse(await e.target.files[0].text());devices.forEach(d=>scene.remove(d.obj));links.forEach(l=>scene.remove(l.obj));devices=[];links=[];nextId=1;data.devices.forEach(d=>{const n=addDevice(d.type,{x:d.x,z:d.z},{...d,rackId:d.rackId,rackSlot:d.rackSlot});if(Number.isFinite(d.y))n.obj.position.y=d.y;const num=parseInt(d.id.split('-').pop());if(Number.isFinite(num))nextId=Math.max(nextId,num+1)});(data.links||[]).forEach(l=>{const a=devices.find(d=>d.id===l.a),b=devices.find(d=>d.id===l.b);if(a&&b)addLink(a,b,l.type||'cable',true)});select(null);fitView()}catch(err){alert('Não foi possível importar este projeto JSON.')}e.target.value=''};
 function setView(x,y,z){camera.position.set(x,y,z);controls.target.set(0,0,0);controls.update()}
-document.querySelector('#topView').onclick=()=>setView(0,25,.01);document.querySelector('#isoView').onclick=()=>setView(13,13,17);document.querySelector('#resetView').onclick=()=>{if(devices.length){const b=new THREE.Box3();devices.forEach(d=>b.expandByObject(d.obj));const c=b.getCenter(new THREE.Vector3());controls.target.copy(c);camera.position.copy(c).add(new THREE.Vector3(13,13,17));controls.update()}else setView(13,13,17)};
+document.querySelector('#topView').onclick=()=>setView(0,25,.01);document.querySelector('#isoView').onclick=()=>setView(13,13,17);document.querySelector('#resetView').onclick=fitView;
 function resize(){const w=viewport.clientWidth,h=viewport.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}window.addEventListener('resize',resize);resize();
-function projectData(){return {app:'ADPS Network 3D',version:2,devices:devices.map(d=>({id:d.id,type:d.type,name:d.name,model:d.model,ip:d.ip,info:d.info,color:d.color,x:d.obj.position.x,y:d.obj.position.y,z:d.obj.position.z,rackId:d.rackId,rackSlot:d.rackSlot})),links:links.map(l=>({a:l.a,b:l.b,type:l.type||'cable'}))}}
+function projectData(){const n=devices.length||1,cx=devices.reduce((s,d)=>s+d.obj.position.x,0)/n,cz=devices.reduce((s,d)=>s+d.obj.position.z,0)/n;return {app:'ADPS Network 3D',version:3,centered:true,devices:devices.map(d=>({id:d.id,type:d.type,name:d.name,model:d.model,ip:d.ip,info:d.info,color:d.color,x:+(d.obj.position.x-cx).toFixed(3),y:d.obj.position.y,z:+(d.obj.position.z-cz).toFixed(3),rackId:d.rackId,rackSlot:d.rackSlot})),links:links.map(l=>({a:l.a,b:l.b,type:l.type||'cable'}))}}
 function downloadBlob(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
-function exportSVG(){const w=1400,h=900,pad=90;const xs=devices.map(d=>d.obj.position.x),zs=devices.map(d=>d.obj.position.z);const minX=Math.min(-5,...xs),maxX=Math.max(5,...xs),minZ=Math.min(-5,...zs),maxZ=Math.max(5,...zs);const X=x=>pad+(x-minX)/(maxX-minX)*(w-2*pad),Y=z=>pad+(z-minZ)/(maxZ-minZ)*(h-2*pad);let out=[`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="100%" height="100%" fill="#0b1220"/><text x="40" y="48" fill="#e8f0fb" font-size="26" font-family="Arial">ADPS NETWORK 3D — Topologia</text>`];for(const l of links){const a=devices.find(d=>d.id===l.a),b=devices.find(d=>d.id===l.b);if(!a||!b)continue;out.push(`<line x1="${X(a.obj.position.x)}" y1="${Y(a.obj.position.z)}" x2="${X(b.obj.position.x)}" y2="${Y(b.obj.position.z)}" stroke="${l.type==='wifi'?'#a99aff':l.type==='fiber'?'#45d49a':'#39c6d8'}" stroke-width="4" ${l.type==='wifi'?'stroke-dasharray="12 9"':''}/>`)}for(const d of devices){const x=X(d.obj.position.x),y=Y(d.obj.position.z),c=d.color;out.push(`<rect x="${x-62}" y="${y-27}" width="124" height="54" rx="9" fill="${c}" stroke="#dbeafe"/><text x="${x}" y="${y+5}" text-anchor="middle" fill="#07121f" font-size="14" font-family="Arial" font-weight="bold">${String(d.name).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]))}</text>`)}out.push('</svg>');downloadBlob(new Blob([out.join('')],{type:'image/svg+xml'}),'topologia-adps.svg')}
 function exportCSV(){const rows=[['ID','Tipo','Nome','Modelo','IP','Informações','Rack','Posição X','Posição Z'],...devices.map(d=>[d.id,defs[d.type]?.label||d.type,d.name,d.model,d.ip,d.info,d.rackId||'',d.obj.position.x.toFixed(2),d.obj.position.z.toFixed(2)])];const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');downloadBlob(new Blob([csv],{type:'text/csv;charset=utf-8'}),'inventario-adps.csv')}
-function exportProject(){const f=document.querySelector('#exportFormat').value;if(f==='json')downloadBlob(new Blob([JSON.stringify(projectData(),null,2)],{type:'application/json'}),'topologia-rede-adps.json');else if(f==='png'){renderer.render(scene,camera);renderer.domElement.toBlob(blob=>{if(blob)downloadBlob(blob,'topologia-adps.png')},'image/png')}else if(f==='svg')exportSVG();else if(f==='csv')exportCSV();else if(f==='pdf'){const data=renderer.domElement.toDataURL('image/png');const win=window.open('','_blank');if(!win){alert('Permita pop-ups para gerar o PDF.');return}win.document.write(`<html><head><title>Topologia ADPS</title><style>body{font-family:Arial;margin:20px}img{width:100%;}h2{font-size:18px}</style></head><body><h2>ADPS NETWORK 3D — Topologia de rede</h2><img src="${data}"><p>Equipamentos: ${devices.length} | Conexões: ${links.length}</p><script>window.onload=()=>window.print()<\/script></body></html>`);win.document.close()}}
 document.querySelector('#saveBtn').onclick=exportProject;
-function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();
+function animate(){requestAnimationFrame(animate);if(I.on)inspTick();else{controls.update();renderer.render(scene,camera)}}animate();
 </script>
 </body></html>
