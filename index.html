@@ -4,6 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ADPS Network 3D — Editor de Topologias</title>
+<meta name="description" content="Editor visual 3D para documentar topologias de rede: roteadores, switches, OLT, ONU, racks e conexões em cabo, Wi-Fi e fibra óptica.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ADPS Tech Solutions">
+<meta property="og:title" content="ADPS Network 3D — Editor de Topologias">
+<meta property="og:description" content="Monte e documente topologias de rede em 3D, veja os equipamentos abertos e exporte com legenda.">
+<meta property="og:url" content="https://lab-network-3d.adps.tec.br/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ADPS Network 3D — Editor de Topologias">
+<meta name="twitter:description" content="Monte e documente topologias de rede em 3D, veja os equipamentos abertos e exporte com legenda.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMTY3NThhIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMzVjOWQ4Ii8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+CjxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE1IiBmaWxsPSJ1cmwoI2cpIi8+CjxwYXRoIGQ9Ik0zMiAxMSA1MCAyMS41MDB2MjFMMzIgNTMgMTQgNDIuNTAwdi0yMVoiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2VhZmNmZiIgc3Ryb2tlLW9wYWNpdHk9Ii40NSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxwYXRoIGQ9Ik0zMiAzMlYxMU0zMiAzMmwxOCAxMC41MDBNMzIgMzIgMTQgNDIuNTAwIiBzdHJva2U9IiNlYWZjZmYiIHN0cm9rZS13aWR0aD0iMi42MDAiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSIvPgo8ZyBmaWxsPSIjMGIyYTNhIiBzdHJva2U9IiNlYWZjZmYiIHN0cm9rZS13aWR0aD0iMi4yMDAiPjxjaXJjbGUgY3g9IjMyIiBjeT0iMTEiIHI9IjQiLz48Y2lyY2xlIGN4PSI1MCIgY3k9IjIxLjUwMCIgcj0iMy40MDAiLz48Y2lyY2xlIGN4PSI1MCIgY3k9IjQyLjUwMCIgcj0iNCIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iNTMiIHI9IjMuNDAwIi8+PGNpcmNsZSBjeD0iMTQiIGN5PSI0Mi41MDAiIHI9IjQiLz48Y2lyY2xlIGN4PSIxNCIgY3k9IjIxLjUwMCIgcj0iMy40MDAiLz48L2c+CjxjaXJjbGUgY3g9IjMyIiBjeT0iMzIiIHI9IjUuNjAwIiBmaWxsPSIjZWFmY2ZmIi8+PGNpcmNsZSBjeD0iMzIiIGN5PSIzMiIgcj0iMi40MDAiIGZpbGw9IiMxNjc1OGEiLz4KPC9zdmc+Cg==">
+<meta property="og:image" content="https://lab-network-3d.adps.tec.br/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="https://lab-network-3d.adps.tec.br/og-image.png">
 <style>
 :root{--bg:#0b1220;--panel:#111c2e;--panel2:#17243a;--line:#263954;--text:#e8f0fb;--muted:#91a4bd;--cyan:#39c6d8;--green:#45d49a;--orange:#ffb454}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px Inter,Segoe UI,Arial,sans-serif;height:100vh;overflow:hidden}
@@ -57,11 +71,19 @@ footer{font-size:10px;color:#7086a1;padding-top:10px}
 .lb{position:absolute;width:184px;padding:6px 9px;font-size:12px;background:#0c1727e6;border:1px solid #2f5575;border-radius:6px;color:#dbeafe;pointer-events:auto;cursor:pointer}.lb.on,#iList button.on{border-color:var(--cyan);background:#173246}
 .iside{width:270px;border-left:1px solid var(--line);background:var(--panel);padding:14px;overflow:auto}#iList{display:flex;flex-direction:column;gap:6px}#iList button{text-align:left;font-size:12px}#iDesc{margin-top:14px;font-size:12px;line-height:1.55;color:#b6c8dc}#iDesc b{color:#fff}
 @media(max-width:700px){.ibody{flex-direction:column}.iside{width:auto;max-height:34%;border-left:0;border-top:1px solid var(--line)}.lb{width:130px;font-size:10px}.lg{display:none}.ibar{flex-wrap:wrap}}
-</style>
+.logo-mark{flex:none;display:block}</style>
 </head>
 <body>
 <header>
- <div class="brand"><div class="logo">N3D</div><div><strong>ADPS NETWORK 3D</strong><small>Editor visual de topologias de rede</small></div></div>
+ <div class="brand"><svg class="logo-mark" viewBox="0 0 64 64" width="36" height="36" role="img" aria-label="ADPS Network 3D">
+<defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#16758a"/><stop offset="1" stop-color="#35c9d8"/></linearGradient></defs>
+<rect width="64" height="64" rx="15" fill="url(#lg)"/>
+<path d="M32 11 50 21.500v21L32 53 14 42.500v-21Z" fill="none" stroke="#eafcff" stroke-opacity=".45" stroke-width="2" stroke-linejoin="round"/>
+<path d="M32 32V11M32 32l18 10.500M32 32 14 42.500" stroke="#eafcff" stroke-width="2.600" stroke-linecap="round" fill="none"/>
+<g fill="#0b2a3a" stroke="#eafcff" stroke-width="2.200"><circle cx="32" cy="11" r="4"/><circle cx="50" cy="21.500" r="3.400"/><circle cx="50" cy="42.500" r="4"/><circle cx="32" cy="53" r="3.400"/><circle cx="14" cy="42.500" r="4"/><circle cx="14" cy="21.500" r="3.400"/></g>
+<circle cx="32" cy="32" r="5.600" fill="#eafcff"/><circle cx="32" cy="32" r="2.400" fill="#16758a"/>
+
+</svg><div><strong>ADPS NETWORK 3D</strong><small>Editor visual de topologias de rede</small></div></div>
  <div class="actions">
   <select id="connectionType" title="Tipo de conexão" style="width:auto;max-width:145px"><option value="cable">🔌 Cabo</option><option value="wifi">〰 Wi-Fi</option><option value="fiber">🟢 Fibra óptica</option></select><button id="connectMode">↔ Conectar</button><select id="exportFormat" title="Formato de exportação" style="width:auto;max-width:150px"><option value="json">Projeto JSON</option><option value="png">Imagem PNG</option><option value="svg">Diagrama SVG</option><option value="csv">Inventário CSV</option><option value="pdf">Imprimir / PDF</option></select><button id="saveBtn">Exportar</button><button id="loadBtn">Importar</button><button class="primary" id="resetView">Centralizar</button>
   <input type="file" id="fileInput" accept=".json,application/json" hidden>
