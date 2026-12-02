@@ -45,21 +45,28 @@ input:focus,select:focus{border-color:var(--cyan)}
 small.hint{color:var(--muted);font-size:11px;line-height:1.5;display:block;margin-top:8px}
 #deviceList{display:flex;flex-direction:column;gap:6px}.listitem{padding:8px;border:1px solid #2b405c;border-radius:6px;background:#142238;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-size:12px}.listitem.active{border-color:var(--cyan);background:#173246}.listitem small{color:var(--muted)}
 footer{font-size:10px;color:#7086a1;padding-top:10px}
-@media(max-width:900px){main{grid-template-columns:205px 1fr}.right{display:none}}
+main{position:relative;overflow:hidden;height:calc(100dvh - var(--hh,62px))}html,body{max-width:100%;overflow-x:hidden}body{height:100dvh}
+#stage{touch-action:none}.pbtn{display:none}
+@media(max-width:1180px){header{height:auto;min-height:62px;flex-wrap:wrap;gap:8px;padding:8px 14px}header .actions{flex-wrap:wrap;justify-content:flex-end}main{grid-template-columns:210px 1fr 260px}}
+@media(max-width:960px){
+ main{grid-template-columns:200px 1fr}.pbtn{display:inline-block}.lg{display:none}
+ .right{display:block;position:absolute;top:0;right:0;bottom:0;width:min(330px,92vw);z-index:30;transform:translateX(105%);transition:transform .22s;box-shadow:-12px 0 30px #000a}.right.open{transform:none}
+}
 @media(max-width:620px){
- header{height:auto;min-height:60px;flex-wrap:wrap;padding:9px;gap:8px}.brand{font-size:12px}.brand small{font-size:10px}
- header .actions{width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px}header .actions button,header .actions select{white-space:nowrap;font-size:11px;padding:7px 9px}
- main{height:calc(100vh - 112px);display:flex;flex-direction:column}
+ header{padding:9px;gap:8px}.brand{font-size:12px}.brand small{font-size:10px}
+ header .actions{width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px;justify-content:flex-start}header .actions button,header .actions select{white-space:nowrap;font-size:11px;padding:7px 9px;flex:none}
+ main{display:flex;flex-direction:column}
  .left{display:block;order:0;flex:0 0 auto;padding:8px 10px;border-right:0;border-bottom:1px solid var(--line);overflow:visible}
  .left .section{padding:0;margin:0;border:0}.left .section h3,.left .section small,.left footer{display:none}
  .device-grid{display:flex;gap:7px;overflow-x:auto;padding:2px 0 7px}.device{flex:0 0 78px;padding:7px 4px}
  .device .emoji{font-size:19px;margin-bottom:3px}.device span:last-child{font-size:10px}
  .left .section:nth-child(2),.left .section:nth-child(3),.left footer{display:none}
- #viewport{order:1;flex:1;min-height:0}.right{display:none}
- .hud{font-size:10px;top:8px;left:8px;padding:6px 8px}.viewtools{top:8px;right:8px}.viewtools button{font-size:10px;padding:6px}
- .status{bottom:8px;left:8px;font-size:10px}.empty strong{font-size:15px}
+ #viewport{order:1;flex:1;min-height:0}
+ .hud{display:none}.viewtools{top:8px;right:8px;flex-wrap:wrap;justify-content:flex-end;max-width:70%}.viewtools button{font-size:10px;padding:6px}
+ .status{bottom:8px;left:8px;font-size:10px;max-width:90%}.empty strong{font-size:15px}
 }
-
+@media(max-height:520px) and (orientation:landscape){.hud{display:none}.ibar{padding:6px 10px}.iside{width:210px}}
+@media(max-width:700px){.ibar b{font-size:12px;flex-basis:100%}.ibar input{width:110px}}
 .prop-actions{flex-wrap:wrap}.prop-actions button{min-width:30%}
 .lg{position:absolute;right:14px;bottom:13px;width:210px;background:#0c1727e6;border:1px solid #2c405c;border-radius:8px;padding:9px 11px;font-size:11px;color:#c5d3e4;max-height:55%;overflow:auto}
 .lg[hidden]{display:none}.vlt{position:absolute;right:14px;bottom:13px;transform:translateY(-100%);margin-bottom:calc(var(--lgh,0px));display:none}
@@ -85,7 +92,7 @@ footer{font-size:10px;color:#7086a1;padding-top:10px}
 
 </svg><div><strong>ADPS NETWORK 3D</strong><small>Editor visual de topologias de rede</small></div></div>
  <div class="actions">
-  <select id="connectionType" title="Tipo de conexão" style="width:auto;max-width:145px"><option value="cable">🔌 Cabo</option><option value="wifi">〰 Wi-Fi</option><option value="fiber">🟢 Fibra óptica</option></select><button id="connectMode">↔ Conectar</button><select id="exportFormat" title="Formato de exportação" style="width:auto;max-width:150px"><option value="json">Projeto JSON</option><option value="png">Imagem PNG</option><option value="svg">Diagrama SVG</option><option value="csv">Inventário CSV</option><option value="pdf">Imprimir / PDF</option></select><button id="saveBtn">Exportar</button><button id="loadBtn">Importar</button><button class="primary" id="resetView">Centralizar</button>
+  <select id="connectionType" title="Tipo de conexão" style="width:auto;max-width:145px"><option value="cable">🔌 Cabo</option><option value="wifi">〰 Wi-Fi</option><option value="fiber">🟢 Fibra óptica</option><option value="wan">⚡ WAN / Internet</option></select><button id="connectMode">↔ Conectar</button><select id="exportFormat" title="Formato de exportação" style="width:auto;max-width:150px"><option value="json">Projeto JSON</option><option value="png">Imagem PNG</option><option value="svg">Diagrama SVG</option><option value="csv">Inventário CSV</option><option value="pdf">Imprimir / PDF</option></select><button id="saveBtn">Exportar</button><button id="loadBtn">Importar</button><button class="primary" id="resetView">Centralizar</button>
   <input type="file" id="fileInput" accept=".json,application/json" hidden>
  </div>
 </header>
@@ -129,13 +136,13 @@ footer{font-size:10px;color:#7086a1;padding-top:10px}
 <section id="viewport">
  <canvas id="stage"></canvas>
  <div class="hud"><b>Área de trabalho 3D</b><br>Botão esquerdo: selecionar / arrastar<br>Botão direito: orbitar · Scroll: zoom</div>
- <div class="viewtools"><button id="topView">Vista superior</button><button id="isoView">Isométrica</button></div>
+ <div class="viewtools"><button id="topView">Vista superior</button><button id="panelBtn" class="pbtn">☰ Painel</button><button id="isoView">Isométrica</button></div>
  <div class="status" id="status">Pronto · 0 equipamentos · 0 conexões</div>
  <div id="runtimeError" hidden style="position:absolute;left:12px;right:12px;bottom:48px;background:#5b2028;color:#fff;padding:12px;border-radius:8px;z-index:5;font-size:12px"></div>
  <button id="vlegendToggle" class="vlt" hidden></button><div id="vlegend" class="lg"></div>
   <div class="empty" id="empty"><div><strong>Monte sua topologia de rede</strong>Adicione roteadores, switches, OLTs, ONUs e outros elementos pelo painel esquerdo.</div></div>
 </section>
-<aside class="right">
+<aside class="right"><button id="panelClose" class="pbtn" style="width:100%;margin-bottom:12px">✕ Fechar painel</button>
  <div class="section"><h3>Propriedades</h3><div id="propsEmpty">Selecione um equipamento na área 3D ou na lista para editar suas informações.</div>
  <div id="props" hidden>
   <div class="field"><label>Nome / identificação</label><input id="propName"></div>
@@ -218,7 +225,9 @@ function legacyModel(type,color){
 }
 /* ===== ADPS v3: modelos detalhados (peças separáveis) ===== */
 const $=s=>document.querySelector(s);
-const CON={cable:{label:'Cabo Ethernet (UTP)',short:'Cabo UTP',color:'#39c6d8'},wifi:{label:'Wi-Fi (sem fio)',short:'Wi-Fi',color:'#a99aff',dash:1},fiber:{label:'Fibra óptica',short:'Fibra',color:'#45d49a'}};
+const CON={cable:{label:'Cabo Ethernet (UTP)',short:'Cabo UTP',color:'#39c6d8'},wifi:{label:'Wi-Fi (sem fio)',short:'Wi-Fi',color:'#a99aff',dash:1},fiber:{label:'Fibra óptica',short:'Fibra',color:'#45d49a'},wan:{label:'Link WAN / Internet',short:'WAN',color:'#ff4d4d',zig:1}};
+function zz(x1,y1,x2,y2,A=14,L=34){const dx=x2-x1,dy=y2-y1,n=Math.hypot(dx,dy)||1,ux=dx/n,uy=dy/n,px=-uy,py=ux,mx=(x1+x2)/2,my=(y1+y2)/2,f=(t,o)=>[+(mx+ux*t+px*o).toFixed(1),+(my+uy*t+py*o).toFixed(1)];return[[x1,y1],f(-L,0),f(-L/3,-A),f(L/3,A),f(L,0),[x2,y2]]}
+const zzS=(...a)=>zz(...a).map(q=>q.join(',')).join(' ');
 const UH={switch:1,nvr:1,server:2,olt:3}, slotY=s=>.12+s*.2;
 const lp=(obj,rack)=>rack?[2.6,.1,.6]:[0,(obj.userData.top||1.5)+.45,0];
 const MC={};
@@ -304,7 +313,7 @@ function fitView(){if(!devices.length)return setView(13,13,17);const t=fitTo(cam
 /* ===== Legendas ===== */
 function legendData(){const eq={};devices.forEach(d=>{(eq[d.type]=eq[d.type]||{n:0,c:d.color}).n++});const cn={};links.forEach(l=>cn[l.type]=(cn[l.type]||0)+1);
  return{eq:Object.entries(eq).map(([t,v])=>({t,label:defs[t].label,color:v.c,n:v.n})),cn:Object.keys(CON).map(t=>({t,...CON[t],n:cn[t]||0}))}}
-function renderLegend(){const L=legendData();const html=`<div class="lgh">Equipamentos</div>${L.eq.length?L.eq.map(e=>`<div class="lgr"><i style="background:${e.color}"></i>${e.label}<b>×${e.n}</b></div>`).join(''):'<div class="lgr dim">—</div>'}<div class="lgh">Conexões</div>${L.cn.map(c=>`<div class="lgr ${c.n?'':'dim'}"><svg width="30" height="8"><line x1="0" y1="4" x2="30" y2="4" stroke="${c.color}" stroke-width="3" ${c.dash?'stroke-dasharray="6 4"':''}/></svg>${c.label}<b>${c.n}</b></div>`).join('')}`;
+function renderLegend(){const L=legendData();const html=`<div class="lgh">Equipamentos</div>${L.eq.length?L.eq.map(e=>`<div class="lgr"><i style="background:${e.color}"></i>${e.label}<b>×${e.n}</b></div>`).join(''):'<div class="lgr dim">—</div>'}<div class="lgh">Conexões</div>${L.cn.map(c=>`<div class="lgr ${c.n?'':'dim'}"><svg width="30" height="12">${c.zig?`<polyline points="${zzS(0,6,30,6,4,8)}" fill="none" stroke="${c.color}" stroke-width="2.4"/>`:`<line x1="0" y1="6" x2="30" y2="6" stroke="${c.color}" stroke-width="3" ${c.dash?'stroke-dasharray="6 4"':''}/>`}</svg>${c.label}<b>${c.n}</b></div>`).join('')}`;
  ['#legendBox','#vlegend'].forEach(s=>{const e=$(s);if(e)e.innerHTML=html})}
 
 /* ===== Exportação centralizada (PNG / PDF / SVG) ===== */
@@ -312,7 +321,7 @@ const EXP={w:2000,h:1300,top:96,leg:230};
 function exportCam(){const mh=EXP.h-EXP.top-EXP.leg,cam=new THREE.PerspectiveCamera(camera.fov,EXP.w/mh,.1,1000);fitTo(cam,viewDir(),sceneBox(),.88);return cam}
 function drawLegend(x,y0,W,H){const L=legendData();x.fillStyle='#0e1829';x.fillRect(0,y0,W,H);x.fillStyle='#9eb2cc';x.font='bold 22px Arial';x.fillText('EQUIPAMENTOS UTILIZADOS',40,y0+42);x.fillText('TIPOS DE CONEXÃO',W*.72,y0+42);x.font='22px Arial';
  L.eq.forEach((e,i)=>{const px=40+Math.floor(i/5)*320,py=y0+88+(i%5)*30;x.fillStyle=e.color;x.fillRect(px,py-18,22,22);x.fillStyle='#e8f0fb';x.fillText(`${e.label} × ${e.n}`,px+34,py)});
- L.cn.forEach((c,i)=>{const py=y0+88+i*38,px=W*.72;x.strokeStyle=c.color;x.lineWidth=5;x.setLineDash(c.dash?[14,10]:[]);x.beginPath();x.moveTo(px,py-8);x.lineTo(px+90,py-8);x.stroke();x.setLineDash([]);x.fillStyle='#e8f0fb';x.fillText(`${c.label} (${c.n})`,px+110,py)})}
+ L.cn.forEach((c,i)=>{const py=y0+88+i*38,px=W*.72;x.strokeStyle=c.color;x.lineWidth=5;x.setLineDash(c.dash?[14,10]:[]);x.beginPath();if(c.zig){zz(px,py-8,px+90,py-8,13,20).forEach((q,k)=>k?x.lineTo(...q):x.moveTo(...q))}else{x.moveTo(px,py-8);x.lineTo(px+90,py-8)}x.stroke();x.setLineDash([]);x.fillStyle='#e8f0fb';x.fillText(`${c.label} (${c.n})`,px+110,py)})}
 function snapTopology(){const W=EXP.w,mh=EXP.h-EXP.top-EXP.leg,sz=renderer.getSize(new THREE.Vector2()),pr=renderer.getPixelRatio(),cam=exportCam();
  renderer.setPixelRatio(1);renderer.setSize(W,mh,false);renderer.render(scene,cam);
  const cv=document.createElement('canvas');cv.width=W;cv.height=EXP.h;const x=cv.getContext('2d');x.fillStyle='#0b1525';x.fillRect(0,0,W,EXP.h);x.drawImage(renderer.domElement,0,EXP.top);
@@ -322,11 +331,11 @@ function snapTopology(){const W=EXP.w,mh=EXP.h-EXP.top-EXP.leg,sz=renderer.getSi
 function exportSVG(){const W=EXP.w,H=EXP.h,mh=H-EXP.top-EXP.leg,cam=exportCam(),e=s=>String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
  const P=o=>{const q=o.obj.position.clone().add(new THREE.Vector3(0,.5,0)).project(cam);return[(q.x+1)/2*W,EXP.top+(1-q.y)/2*mh]};const L=legendData(),y0=H-EXP.leg;
  let s=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Arial"><rect width="100%" height="100%" fill="#0b1525"/><text x="40" y="52" fill="#e8f0fb" font-size="34" font-weight="bold">ADPS NETWORK 3D — Topologia de rede</text><text x="40" y="80" fill="#91a4bd" font-size="20">${devices.length} equipamentos · ${links.length} conexões</text>`;
- for(const l of links){const a=devices.find(d=>d.id===l.a),b=devices.find(d=>d.id===l.b);if(!a||!b)continue;const[x1,y1]=P(a),[x2,y2]=P(b),c=CON[l.type]||CON.cable;s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c.color}" stroke-width="5" ${c.dash?'stroke-dasharray="14 10"':''}/><text x="${(x1+x2)/2}" y="${(y1+y2)/2-8}" fill="${c.color}" font-size="16" text-anchor="middle">${c.short}</text>`}
+ for(const l of links){const a=devices.find(d=>d.id===l.a),b=devices.find(d=>d.id===l.b);if(!a||!b)continue;const[x1,y1]=P(a),[x2,y2]=P(b),c=CON[l.type]||CON.cable;s+=`${c.zig?`<polyline points="${zzS(x1,y1,x2,y2)}" fill="none" stroke="${c.color}" stroke-width="5" stroke-linejoin="round"/>`:`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c.color}" stroke-width="5" ${c.dash?'stroke-dasharray="14 10"':''}/>`}<text x="${(x1+x2)/2}" y="${(y1+y2)/2-8}" fill="${c.color}" font-size="16" text-anchor="middle">${c.short}</text>`}
  for(const d of devices){const[x,y]=P(d);s+=`<rect x="${x-80}" y="${y-30}" width="160" height="60" rx="10" fill="${d.color}" stroke="#dbeafe"/><text x="${x}" y="${y-3}" text-anchor="middle" fill="#07121f" font-size="16" font-weight="bold">${e(d.name).slice(0,22)}</text><text x="${x}" y="${y+18}" text-anchor="middle" fill="#07121f" font-size="13">${defs[d.type].label}${d.ip?' · '+e(d.ip):''}</text>`}
  s+=`<rect y="${y0}" width="${W}" height="${EXP.leg}" fill="#0e1829"/><text x="40" y="${y0+42}" fill="#9eb2cc" font-size="22" font-weight="bold">EQUIPAMENTOS UTILIZADOS</text><text x="${W*.72}" y="${y0+42}" fill="#9eb2cc" font-size="22" font-weight="bold">TIPOS DE CONEXÃO</text>`;
  L.eq.forEach((q,i)=>{const px=40+Math.floor(i/5)*320,py=y0+88+(i%5)*30;s+=`<rect x="${px}" y="${py-18}" width="22" height="22" fill="${q.color}"/><text x="${px+34}" y="${py}" fill="#e8f0fb" font-size="22">${q.label} × ${q.n}</text>`});
- L.cn.forEach((c,i)=>{const py=y0+88+i*38,px=W*.72;s+=`<line x1="${px}" y1="${py-8}" x2="${px+90}" y2="${py-8}" stroke="${c.color}" stroke-width="5" ${c.dash?'stroke-dasharray="14 10"':''}/><text x="${px+110}" y="${py}" fill="#e8f0fb" font-size="22">${c.label} (${c.n})</text>`});
+ L.cn.forEach((c,i)=>{const py=y0+88+i*38,px=W*.72;s+=`${c.zig?`<polyline points="${zzS(px,py-8,px+90,py-8,13,20)}" fill="none" stroke="${c.color}" stroke-width="5" stroke-linejoin="round"/>`:`<line x1="${px}" y1="${py-8}" x2="${px+90}" y2="${py-8}" stroke="${c.color}" stroke-width="5" ${c.dash?'stroke-dasharray="14 10"':''}/>`}<text x="${px+110}" y="${py}" fill="#e8f0fb" font-size="22">${c.label} (${c.n})</text>`});
  downloadBlob(new Blob([s+'</svg>'],{type:'image/svg+xml'}),'topologia-adps.svg')}
 function exportProject(){const f=$('#exportFormat').value;if(f==='json')downloadBlob(new Blob([JSON.stringify(projectData(),null,2)],{type:'application/json'}),'topologia-rede-adps.json');
  else if(f==='png'){if(!devices.length)return alert('Adicione equipamentos antes de exportar.');snapTopology().toBlob(b=>b&&downloadBlob(b,'topologia-adps.png'),'image/png')}
@@ -376,9 +385,14 @@ function makeLabel(text){const c=document.createElement('canvas');c.width=512;c.
 function updateLabel(d){d.obj.remove(d.label);d.label.material.map.dispose();d.label=makeLabel(d.name);d.label.position.set(...lp(d.obj,d.rackId));d.obj.add(d.label)}
 function addLink(a,b,type=document.querySelector('#connectionType')?.value||'cable',saved=false){
  if(a===b||links.some(l=>(l.a===a.id&&l.b===b.id)||(l.a===b.id&&l.b===a.id)))return;
+ if(a.type==='cloud'||b.type==='cloud')type='wan';
  const line=new THREE.Group();const p1=a.obj.position.clone().add(new THREE.Vector3(0,.48,0)),p2=b.obj.position.clone().add(new THREE.Vector3(0,.48,0));
  const points=[p1,p2];if(document.querySelector('#lineStyle').value==='elbow')points.splice(1,0,new THREE.Vector3(p1.x,.48,p2.z));
- if(type==='wifi'){
+ if(type==='wan'){
+   const d=p2.clone().sub(p1),n=d.length()||1,u=d.clone().divideScalar(n),pp=new THREE.Vector3(-u.z,0,u.x),m=p1.clone().lerp(p2,.5),L=Math.min(.5,n*.12),A=.26,K=(t,o)=>m.clone().addScaledVector(u,t).addScaledVector(pp,o);
+   const pts=[p1,K(-L,0),K(-L/3,-A),K(L/3,A),K(L,0),p2],path=new THREE.CurvePath();for(let i=0;i<pts.length-1;i++)path.add(new THREE.LineCurve3(pts[i],pts[i+1]));
+   line.add(new THREE.Mesh(new THREE.TubeGeometry(path,120,.04,6,false),new THREE.MeshStandardMaterial({color:'#ff3b3b',emissive:'#7a0d0d',emissiveIntensity:.6})));
+ }else if(type==='wifi'){
    const curve=new THREE.CatmullRomCurve3(points);const geometry=new THREE.BufferGeometry().setFromPoints(curve.getPoints(60));
    const material=new THREE.LineDashedMaterial({color:'#9b8cff',dashSize:.22,gapSize:.14,linewidth:2});const mesh=new THREE.Line(geometry,material);mesh.computeLineDistances();line.add(mesh);
  }else{
@@ -387,6 +401,8 @@ function addLink(a,b,type=document.querySelector('#connectionType')?.value||'cab
  }
  if($('#linkLabels').value==='on'){const tg=makeTag((CON[type]||CON.cable).short,(CON[type]||CON.cable).color);tg.position.copy(p1.clone().lerp(p2,.5)).add(new THREE.Vector3(0,.3,0));line.add(tg)}line.userData={a:a.id,b:b.id,type};scene.add(line);links.push({a:a.id,b:b.id,type,obj:line});refresh()
 }
+(()=>{const h=document.querySelector('header'),r=()=>{document.documentElement.style.setProperty('--hh',h.offsetHeight+'px');resize()};new ResizeObserver(r).observe(h);new ResizeObserver(()=>resize()).observe(viewport);r();
+ renderLegend();$('#panelClose').onclick=()=>$('.right').classList.remove('open');$('#panelBtn').onclick=()=>$('.right').classList.toggle('open');$('#stage').addEventListener('pointerdown',()=>$('.right').classList.remove('open'))})();
 function rebuildLinks(){for(const l of links)scene.remove(l.obj);const old=links.map(({a,b,type})=>({a,b,type}));links=[];old.forEach(l=>{const a=devices.find(d=>d.id===l.a),b=devices.find(d=>d.id===l.b);if(a&&b)addLink(a,b,l.type,true)})}
 function select(d){selected=d;document.querySelector('#propsEmpty').hidden=!!d;document.querySelector('#props').hidden=!d;if(d){propName.value=d.name;propModel.value=d.model;propIp.value=d.ip;propInfo.value=d.info;propColor.value=d.color}refresh()}
 function refresh(){renderLegend();document.querySelector('#empty').style.display=devices.length?'none':'grid';document.querySelector('#status').textContent=`${connectMode?'Modo conexão · ':'Pronto · '}${devices.length} equipamentos · ${links.length} conexões`;document.querySelector('#deviceList').innerHTML=devices.length?devices.map(d=>`<div class="listitem ${selected===d?'active':''}" data-id="${d.id}"><span>${defs[d.type].label}<br><small>${d.name}</small></span><small>${d.id}</small></div>`).join(''):'<small class="hint">Nenhum equipamento adicionado.</small>';document.querySelectorAll('.listitem').forEach(el=>el.onclick=()=>select(devices.find(d=>d.id===el.dataset.id)));document.querySelector('#connectionsList').innerHTML=links.length?links.map((l,i)=>`<div class="listitem" data-link="${i}">${l.a} ↔ ${l.b}<small>${l.type==='wifi'?'Wi-Fi tracejado':l.type==='fiber'?'Fibra óptica':'Cabo'} · ×</small></div>`).join(''):'<small class="hint">Nenhuma conexão.</small>';document.querySelectorAll('[data-link]').forEach(el=>el.onclick=()=>{const i=+el.dataset.link;scene.remove(links[i].obj);links.splice(i,1);refresh()})}
